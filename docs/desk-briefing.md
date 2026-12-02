@@ -24,12 +24,18 @@ sah. Ein dritter Analyst leitet die Besprechung und schlägt höchstens drei Reg
 
 Solange ein Vorschlag wartet, steht er oben auf der Tafel, und das Handy meldet ihn einmal. Das Panel zeigt, was
 passiert ist, die Ursache, beide Prüfer, die Besprechung, die vorgeschlagenen Regeln und was damit besser werden soll.
-**Annehmen** oder **Ablehnen** legt eine Datei `<id>.proposal-decision` in den Posteingang. Erst angenommene Regeln
-kommen in die Prompts der Desks. Ohne Büro geht das auch mit `moneyprint agents proposals --approve <id>`.
+**Annehmen** oder **Ablehnen** legt eine Datei `<id>.proposal-decision` in den Posteingang. Vor dem Annehmen lässt
+sich jede Regel abwählen oder einem anderen Desk zuordnen („1 von 2 annehmen“); die Datei nennt dann die gewählten
+Regeln (`rules: [{index, applies_to}]`). Erst angenommene Regeln kommen in die Prompts der Desks. Ohne Büro geht das
+auch mit `moneyprint agents proposals --approve <id> [--rules 1,2] [--target 2=movers]`.
 
 | Wand mit wartendem Vorschlag (Demo) | Panel (Demo) |
 | --- | --- |
 | ![Tafel](images/loss-review-wall.png) | ![Panel](images/loss-review-panel.png) |
+
+| Regeln wählen (Demo) | Teilweise angenommen (Demo) |
+| --- | --- |
+| ![Auswahl](images/loss-review-pick.png) | ![Angenommen](images/loss-review-picked.png) |
 
 | Wand (Demo, Mock-Daten) | Panel |
 | --- | --- |

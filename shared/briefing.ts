@@ -93,8 +93,18 @@ export interface SavingsPlan {
 export type ProposalStatus = 'pending' | 'approved' | 'rejected';
 export interface ProposalChange {
   rule: string;
+  /** The desk the rule applies to: the manager's choice once he took it over, else the proposal's. */
   appliesTo: string;
+  proposedAppliesTo: string;
   why: string;
+  /** Taken over by the manager; null while the proposal waits. */
+  accepted: boolean | null;
+}
+export const RULE_TARGETS = ['decide', 'movers', 'positions', 'all'] as const;
+/** One rule the manager takes over (0-based), optionally for another desk. */
+export interface RuleChoice {
+  index: number;
+  appliesTo: string | null;
 }
 export interface ChangeProposal {
   id: string;
@@ -271,7 +281,9 @@ function parseProposal(v: unknown): ChangeProposal | null {
     changes: list(o.changes, 3)
       .map((c) => {
         const x = obj(c);
-        return { rule: str(x.rule, 300), appliesTo: str(x.applies_to, 20) || 'all', why: str(x.why, 300) };
+        const appliesTo = str(x.applies_to, 20) || 'all';
+        const accepted = x.accepted === true ? true : x.accepted === false ? false : null;
+        return { rule: str(x.rule, 300), appliesTo, proposedAppliesTo: str(x.proposed_applies_to, 20) || appliesTo, why: str(x.why, 300), accepted };
       })
       .filter((c) => c.rule),
     expectedImprovement: str(o.expected_improvement, 500),
@@ -339,9 +351,46 @@ export function cleanQuestion(v: unknown): string | null {
   return q && q.length <= QUESTION_MAX ? q : null;
 }
 
-/** The manager's answer to a proposal: approve or reject, with an optional short note; null when it isn't one. */
-export function cleanDecision(decision: unknown, note: unknown): { decision: ProposalDecision; note: string } | null {
+/** The rules an approval takes over: null = all; an array of up to three distinct choices, else invalid (undefined). */
+function cleanRules(v: unknown): RuleChoice[] | null | undefined {
+  if (v === undefined || v === null) return null;
+  if (!Array.isArray(v) || v.length > 3) return undefined;
+  const out: RuleChoice[] = [];
+  for (const item of v) {
+    const o = obj(item);
+    const index = o.index;
+    if (typeof index !== 'number' || !Number.isInteger(index) || index < 0 || index > 2 || out.some((c) => c.index === index)) return undefined;
+    const target = o.appliesTo ?? null;
+    if (target !== null && !RULE_TARGETS.includes(target as (typeof RULE_TARGETS)[number])) return undefined;
+    out.push({ index, appliesTo: target as string | null });
+  }
+  return out.sort((a, b) => a.index - b.index);
+}
+
+/** The manager's answer to a proposal: approve (all rules, or the chosen ones for the chosen desks) or reject, with
+ * an optional short note; null when it isn't one. */
+export function cleanDecision(decision: unknown, note: unknown, rules?: unknown): { decision: ProposalDecision; note: string; rules: RuleChoice[] | null } | null {
   if (decision !== 'approve' && decision !== 'reject') return null;
   const text = typeof note === 'string' ? note.replace(/\s+/g, ' ').trim() : '';
-  return text.length <= PROPOSAL_NOTE_MAX ? { decision, note: text } : null;
+  if (text.length > PROPOSAL_NOTE_MAX) return null;
+  if (decision === 'reject') return { decision, note: text, rules: null };
+  const chosen = cleanRules(rules);
+  if (chosen === undefined || (chosen && !chosen.length)) return null;
+  return { decision, note: text, rules: chosen };
+}
+
+/** A proposal as decided here: status, note and which rules were taken over for which desk. */
+export function applyDecision(p: ChangeProposal, decision: ProposalDecision, note: string, rules: RuleChoice[] | null, at: number): ChangeProposal {
+  const approved = decision === 'approve';
+  return {
+    ...p,
+    status: approved ? 'approved' : 'rejected',
+    decidedAt: at,
+    note,
+    changes: p.changes.map((c, i) => {
+      const pick = rules?.find((r) => r.index === i);
+      const accepted = approved && (rules === null || !!pick);
+      return { ...c, accepted, appliesTo: (accepted && pick?.appliesTo) || c.proposedAppliesTo };
+    }),
+  };
 }

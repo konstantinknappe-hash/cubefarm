@@ -1,4 +1,4 @@
-import type { ChangeProposal, Inquiry, ProposalDecision } from '../../shared/briefing';
+import type { ChangeProposal, Inquiry, ProposalDecision, RuleChoice } from '../../shared/briefing';
 import { t } from '../../shared/i18n';
 import { useStore } from './store';
 import type { PongResult } from '../../shared/pong';
@@ -56,8 +56,8 @@ export interface FloorOptions {
 
 export const api = {
   askResearch: (question: string) => call<Inquiry>('POST', '/api/briefing/inquiries', { question }),
-  decideProposal: (id: string, decision: ProposalDecision, note: string) =>
-    call<ChangeProposal>('POST', `/api/briefing/proposals/${encodeURIComponent(id)}`, { decision, note }),
+  decideProposal: (id: string, decision: ProposalDecision, note: string, rules: RuleChoice[] | null = null) =>
+    call<ChangeProposal>('POST', `/api/briefing/proposals/${encodeURIComponent(id)}`, { decision, note, rules }),
   githubRepos: (owner?: string) => call<GhRepoSummary[]>('GET', `/api/github/repos${owner ? `?owner=${encodeURIComponent(owner)}` : ''}`),
   connectRepo: (fullName: string, floor: FloorOptions = {}) => call<RepoView>('POST', '/api/repos', { fullName, ...floor }),
   createRepo: (body: FloorOptions & { name: string; description: string; visibility: 'private' | 'public'; owner?: string }) =>
