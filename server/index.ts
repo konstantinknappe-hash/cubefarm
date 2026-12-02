@@ -196,6 +196,8 @@ app.delete('/api/repos/:repo', route((req) => swarm.disconnectRepo(repoId(req)))
 app.post('/api/repos/:repo/sync', route((req) => swarm.syncRepo(repoId(req))));
 // The manager's question to MoneyPrint's research team (docs/desk-briefing.md).
 app.post('/api/briefing/inquiries', route((req) => swarm.briefing.ask(req.body?.question)));
+// The manager approves or rejects a loss review's proposed desk rules (docs/desk-briefing.md).
+app.post('/api/briefing/proposals/:id', route((req) => swarm.briefing.decide(req.params.id, req.body?.decision, req.body?.note)));
 app.post('/api/repos/:repo/sync-folder', route((req) => swarm.syncFolderNow(repoId(req))));
 app.post(
   '/api/repos/:repo/issues',

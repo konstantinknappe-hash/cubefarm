@@ -55,7 +55,7 @@ function card(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h:
 
 const stanceColor = (s: string) => (/long|buy|kauf/i.test(s) ? TC.green : /short|sell|close|reduce|verk/i.test(s) ? TC.red : TC.amber);
 
-const KINDS = new Set(['decide', 'review_proposal', 'process_finding', 'assess_news_batch', 'research_news', 'research_crypto_news', 'research_earnings', 'research_disclosures', 'research_theme', 'review_positions', 'reflect_trade', 'desk_review', 'desk_briefing', 'inquiry']);
+const KINDS = new Set(['decide', 'review_proposal', 'process_finding', 'assess_news_batch', 'research_news', 'research_crypto_news', 'research_earnings', 'research_disclosures', 'research_theme', 'review_positions', 'reflect_trade', 'desk_review', 'desk_briefing', 'inquiry', 'loss_review']);
 /** What a task kind means, in words; an unknown one shows as it is. */
 export const kindLabel = (kind: string) =>
   KINDS.has(kind) ? t(`briefing.kind.${kind.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())}` as 'briefing.kind.decide') : kind;
@@ -79,10 +79,18 @@ export function drawBriefingWall(ctx: CanvasRenderingContext2D, w: number, h: nu
   if (state === 'mock') line(ctx, t('briefing.mockBanner'), 760, 71, 24, TC.violet, 600, 700);
 
   const b = v.briefing;
-  // the CEO's headline and what changed
-  card(ctx, 30, 126, w - 60, 120, b?.headline || t('briefing.none'), TC.cyan);
-  ctx.font = `500 26px ${SANS}`;
-  wrap(ctx, b?.what_changed ? `${t('briefing.changed')}: ${b.what_changed}` : '', w - 110, 2).forEach((l, i) => line(ctx, l, 54, 196 + i * 32, 26, TC.text, w - 100, 500));
+  // a loss review's proposal waiting for the manager comes first; else the CEO's headline and what changed
+  const waiting = v.proposals.find((p) => p.status === 'pending');
+  if (waiting) {
+    const pnl = waiting.pnl === null ? '?' : waiting.pnl.toFixed(0);
+    card(ctx, 30, 126, w - 60, 120, t('briefing.proposalWall', { symbol: waiting.symbol, pnl }), TC.red);
+    ctx.font = `500 26px ${SANS}`;
+    wrap(ctx, waiting.summary, w - 110, 2).forEach((l, i) => line(ctx, l, 54, 196 + i * 32, 26, TC.text, w - 100, 500));
+  } else {
+    card(ctx, 30, 126, w - 60, 120, b?.headline || t('briefing.none'), TC.cyan);
+    ctx.font = `500 26px ${SANS}`;
+    wrap(ctx, b?.what_changed ? `${t('briefing.changed')}: ${b.what_changed}` : '', w - 110, 2).forEach((l, i) => line(ctx, l, 54, 196 + i * 32, 26, TC.text, w - 100, 500));
+  }
 
   const gap = 20;
   const cw = (w - 60 - gap * 2) / 3;

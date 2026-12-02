@@ -67,6 +67,53 @@ describe('BriefingService', () => {
     await expect(service.ask('Frage')).rejects.toMatchObject({ status: 503 });
   });
 
+  it('rings the phone for a new proposal once and sends the decision into the inbox', async () => {
+    const inbox = await fs.mkdtemp(path.join(os.tmpdir(), 'briefing-inbox-'));
+    const proposal = (id: string, status = 'pending') => ({
+      id,
+      status,
+      symbol: 'TRUG',
+      pnl: -512.8,
+      summary: 'Kauf 2 h nach dem Hoch',
+      root_cause: 'Fade statt Momentum',
+      changes: [{ rule: 'Kein Kauf >30 % unter Tageshoch', applies_to: 'movers', why: 'Fade' }],
+      facts: { pct_below_high_at_entry: -47.51 },
+    });
+    let body: Record<string, unknown> = { schema: 'moneyprint.briefing/v1', proposals: [proposal('oldproposal1')] };
+    const arrived: string[] = [];
+    const service = new BriefingService({
+      config: { url: 'http://127.0.0.1:1/briefing.json', token: null, inbox, pollMs: 60_000 },
+      demo: false,
+      changed: () => undefined,
+      proposalArrived: (p) => arrived.push(p.id),
+      log: () => undefined,
+      fetch: async () => ({ ok: true, status: 200, text: async () => JSON.stringify(body) }),
+    });
+    await service.poll(); // what was there before the office started rings nothing
+    body = { ...body, proposals: [proposal('newproposal1'), proposal('oldproposal1')] };
+    await service.poll();
+    await service.poll();
+    expect(arrived).toEqual(['newproposal1']);
+
+    const decided = await service.decide('newproposal1', 'approve', '  passt so ');
+    expect(decided.status).toBe('approved');
+    const files = (await fs.readdir(inbox)).filter((f) => f.endsWith('.proposal-decision'));
+    expect(files).toHaveLength(1);
+    expect(JSON.parse(await fs.readFile(path.join(inbox, files[0]), 'utf8'))).toMatchObject({
+      proposal_id: 'newproposal1',
+      decision: 'approve',
+      note: 'passt so',
+      decided_by: 'manager',
+    });
+    await service.poll(); // MoneyPrint hasn't read it yet: the board keeps the decision
+    expect(service.current().proposals[0].status).toBe('approved');
+    await expect(service.decide('newproposal1', 'reject', '')).rejects.toMatchObject({ status: 409 });
+    await expect(service.decide('nope', 'approve', '')).rejects.toMatchObject({ status: 404 });
+    await expect(service.decide('oldproposal1', 'maybe', '')).rejects.toMatchObject({ status: 400 });
+    service.stop();
+    await fs.rm(inbox, { recursive: true, force: true });
+  });
+
   it('answers in the demo by itself, marked as a mock', async () => {
     let now = 1_000_000;
     const service = new BriefingService({
