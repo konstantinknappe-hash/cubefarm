@@ -702,6 +702,11 @@ export class Swarm {
       config: briefingConfig(process.env),
       demo: backend.demo,
       changed: (briefing) => this.broadcast({ type: 'briefing', briefing }),
+      proposalArrived: (p) =>
+        this.postMessage(
+          'office',
+          this.tr('briefing.proposalArrived', { symbol: p.symbol || '?', pnl: p.pnl === null ? '?' : p.pnl.toFixed(0), changes: p.changes.length }),
+        ),
       log: (line) => console.warn(line),
     });
     this.weather = new WeatherService({

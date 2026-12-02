@@ -88,6 +88,35 @@ export interface SavingsPlan {
   risks: string;
   sources: string[];
 }
+/** A loss review's proposal: two analysts assessed a big losing trade independently, a third chaired the review
+ * and proposes desk rules; they only apply once the manager approves (docs/desk-briefing.md). */
+export type ProposalStatus = 'pending' | 'approved' | 'rejected';
+export interface ProposalChange {
+  rule: string;
+  appliesTo: string;
+  why: string;
+}
+export interface ChangeProposal {
+  id: string;
+  createdAt: number | null;
+  symbol: string;
+  pnl: number | null;
+  returnPct: number | null;
+  status: ProposalStatus;
+  decidedAt: number | null;
+  note: string;
+  summary: string;
+  rootCause: string;
+  agreement: string;
+  changes: ProposalChange[];
+  expectedImprovement: string;
+  reviews: { whatHappened: string; rootCause: string; avoidable: string }[];
+  /** Plain facts from the record: entry/exit time and price, the day's high before the entry and how far below it. */
+  facts: { label: string; value: string }[];
+}
+export type ProposalDecision = 'approve' | 'reject';
+export const PROPOSAL_NOTE_MAX = 500;
+
 export interface WatchEntry {
   symbol: string;
   source: string;
@@ -105,6 +134,7 @@ export interface BriefingView {
   briefing: Briefing | null;
   history: { at: number | null; headline: string }[];
   inquiries: Inquiry[];
+  proposals: ChangeProposal[];
   watchlist: WatchEntry[];
   activity: ActivityItem[];
   decisions: DecisionItem[];
@@ -121,6 +151,7 @@ export const emptyBriefingView = (): BriefingView => ({
   briefing: null,
   history: [],
   inquiries: [],
+  proposals: [],
   watchlist: [],
   activity: [],
   decisions: [],
@@ -206,8 +237,58 @@ function parseSavingsPlan(v: unknown): SavingsPlan | null {
   };
 }
 
+const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const FACT_KEYS = [
+  'entry_at',
+  'entry_price',
+  'exit_at',
+  'exit_price',
+  'first_seen_at',
+  'high_before_entry',
+  'high_before_entry_at',
+  'pct_below_high_at_entry',
+  'minutes_since_high_at_entry',
+] as const;
+
+function parseProposal(v: unknown): ChangeProposal | null {
+  const o = obj(v);
+  const id = str(o.id, 64);
+  if (!/^[A-Za-z0-9_-]{6,64}$/.test(id)) return null;
+  const status: ProposalStatus = o.status === 'approved' || o.status === 'rejected' ? o.status : 'pending';
+  const facts = obj(o.facts);
+  return {
+    id,
+    createdAt: time(o.created_at),
+    symbol: str(o.symbol, 20),
+    pnl: num(o.pnl),
+    returnPct: num(o.return_pct),
+    status,
+    decidedAt: time(o.decided_at),
+    note: str(o.decision_note, PROPOSAL_NOTE_MAX),
+    summary: str(o.summary, 800),
+    rootCause: str(o.root_cause, 500),
+    agreement: str(o.agreement, 400),
+    changes: list(o.changes, 3)
+      .map((c) => {
+        const x = obj(c);
+        return { rule: str(x.rule, 300), appliesTo: str(x.applies_to, 20) || 'all', why: str(x.why, 300) };
+      })
+      .filter((c) => c.rule),
+    expectedImprovement: str(o.expected_improvement, 500),
+    reviews: list(o.reviews, 2).map((r) => {
+      const x = obj(r);
+      return { whatHappened: str(x.what_happened, 800), rootCause: str(x.root_cause, 500), avoidable: str(x.avoidable, 20) };
+    }),
+    facts: FACT_KEYS.flatMap((key) => {
+      const value = facts[key];
+      const text = typeof value === 'number' && Number.isFinite(value) ? String(value) : str(value, 40);
+      return text ? [{ label: key, value: text }] : [];
+    }),
+  };
+}
+
 /** MoneyPrint's `moneyprint.briefing/v1` answer as the board's fields; throws on another format. */
-export function parseBriefing(raw: unknown): Pick<BriefingView, 'briefingAt' | 'briefing' | 'history' | 'inquiries' | 'watchlist' | 'activity' | 'decisions' | 'savingsPlan' | 'savingsPlanAt'> {
+export function parseBriefing(raw: unknown): Pick<BriefingView, 'briefingAt' | 'briefing' | 'history' | 'inquiries' | 'proposals' | 'watchlist' | 'activity' | 'decisions' | 'savingsPlan' | 'savingsPlanAt'> {
   const r = obj(raw);
   if (r.schema !== 'moneyprint.briefing/v1') throw new Error('unknown format');
   return {
@@ -225,6 +306,7 @@ export function parseBriefing(raw: unknown): Pick<BriefingView, 'briefingAt' | '
         answer: parseAnswer(o.answer),
       };
     }).filter((i) => i.id && i.question),
+    proposals: list(r.proposals, 10).map(parseProposal).filter((p): p is ChangeProposal => p !== null),
     watchlist: list(r.watchlist, 30).map((w) => {
       const o = obj(w);
       return { symbol: str(o.symbol, 20), source: str(o.source, 20), note: str(o.note, 200) };
@@ -255,4 +337,11 @@ export function cleanQuestion(v: unknown): string | null {
   if (typeof v !== 'string') return null;
   const q = v.replace(/\s+/g, ' ').trim();
   return q && q.length <= QUESTION_MAX ? q : null;
+}
+
+/** The manager's answer to a proposal: approve or reject, with an optional short note; null when it isn't one. */
+export function cleanDecision(decision: unknown, note: unknown): { decision: ProposalDecision; note: string } | null {
+  if (decision !== 'approve' && decision !== 'reject') return null;
+  const text = typeof note === 'string' ? note.replace(/\s+/g, ' ').trim() : '';
+  return text.length <= PROPOSAL_NOTE_MAX ? { decision, note: text } : null;
 }

@@ -1,12 +1,23 @@
 // The desk briefing board's feed (docs/desk-briefing.md): like the trading wallboard, the office's server reads
 // MoneyPrint's read-only /briefing.json on an interval and sends the result over /ws. The manager's questions are the
-// one thing that goes the other way: each is written as a small JSON file into MoneyPrint's inquiry inbox folder
-// (CUBEFARM_TRADING_INBOX), which the research team picks up; nothing else is ever written. Without a MoneyPrint URL
+// one thing that goes the other way, together with the manager's approve/reject of a loss review's proposed desk
+// rules: each is written as a small JSON file into MoneyPrint's inquiry inbox folder (CUBEFARM_TRADING_INBOX), which
+// the research team picks up; nothing else is ever written. Without a MoneyPrint URL
 // (and in the demo) it serves a clearly marked mock that answers questions by itself.
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { BRIEFING_SCHEMA, cleanQuestion, emptyBriefingView, parseBriefing, type BriefingView, type Inquiry } from '../shared/briefing.ts';
+import {
+  BRIEFING_SCHEMA,
+  cleanDecision,
+  cleanQuestion,
+  emptyBriefingView,
+  parseBriefing,
+  type BriefingView,
+  type ChangeProposal,
+  type Inquiry,
+  type ProposalStatus,
+} from '../shared/briefing.ts';
 import { HttpError } from './httpError.ts';
 import { readError, type Fetcher } from './trading.ts';
 
@@ -52,6 +63,16 @@ export function briefingConfig(env: NodeJS.ProcessEnv): BriefingConfig {
   };
 }
 
+/** The inbox file with the manager's decision (moneyprint.analysts.loss_review.read_proposal_decisions). */
+export function decisionFile(proposalId: string, decision: 'approve' | 'reject', note: string, decidedAt: number) {
+  return { proposal_id: proposalId, decision, note, decided_by: 'manager', decided_at: new Date(decidedAt).toISOString() };
+}
+
+/** Proposals as the board shows them: a decision sent from here counts until MoneyPrint reports its own. */
+export function withDecisions(proposals: ChangeProposal[], decided: Map<string, ProposalStatus>): ChangeProposal[] {
+  return proposals.map((p) => (p.status === 'pending' && decided.has(p.id) ? { ...p, status: decided.get(p.id)! } : p));
+}
+
 /** The inbox file MoneyPrint reads (moneyprint.analysts.briefing.read_inbox). */
 export function inquiryFile(id: string, question: string, askedAt: number) {
   return { id, question, asked_by: 'manager', asked_at: new Date(askedAt).toISOString() };
@@ -64,12 +85,18 @@ export class BriefingService {
   private readonly mock: boolean;
   /** Questions sent from this office that MoneyPrint hasn't listed yet, newest first. */
   private sent: Inquiry[] = [];
+  /** Decisions sent from this office, until MoneyPrint reports the proposal as decided. */
+  private decided = new Map<string, ProposalStatus>();
+  /** Proposal ids already seen; null until the first good read, so a restart doesn't ring the phone again. */
+  private known: Set<string> | null = null;
 
   constructor(
     private o: {
       config: BriefingConfig;
       demo: boolean;
       changed: (view: BriefingView) => void;
+      /** A new proposal from a loss review waits for the manager (the phone hears about it). */
+      proposalArrived?: (proposal: ChangeProposal) => void;
       log: (line: string) => void;
       fetch?: Fetcher;
       now?: () => number;
@@ -101,7 +128,10 @@ export class BriefingService {
       const listed = new Set(read.inquiries.map((i) => i.id));
       this.sent = this.sent.filter((i) => !listed.has(i.id));
       const inquiries = this.mock ? this.mockAnswers(now) : [...this.sent, ...read.inquiries].slice(0, 10);
-      this.view = { schema: BRIEFING_SCHEMA, state: this.mock ? 'mock' : 'live', fetchedAt: now, error: null, ...read, inquiries };
+      for (const p of read.proposals) if (p.status !== 'pending' && !this.mock) this.decided.delete(p.id);
+      const proposals = withDecisions(read.proposals, this.decided);
+      this.view = { schema: BRIEFING_SCHEMA, state: this.mock ? 'mock' : 'live', fetchedAt: now, error: null, ...read, inquiries, proposals };
+      this.announce(proposals);
     } catch (err) {
       this.failures++;
       const error = readError(err);
@@ -150,6 +180,44 @@ export class BriefingService {
     return inquiry;
   }
 
+  private announce(proposals: ChangeProposal[]) {
+    const first = this.known === null;
+    const known = this.known ?? new Set<string>();
+    for (const p of proposals) {
+      if (!first && !known.has(p.id) && p.status === 'pending') this.o.proposalArrived?.(p);
+      known.add(p.id);
+    }
+    this.known = known;
+  }
+
+  /** The manager approves or rejects a proposal: one file in MoneyPrint's inbox; only approved rules reach the desk. */
+  async decide(id: unknown, rawDecision: unknown, rawNote: unknown): Promise<ChangeProposal> {
+    const clean = cleanDecision(rawDecision, rawNote);
+    if (!clean) throw new HttpError(400, 'Bitte annehmen oder ablehnen (Notiz höchstens 500 Zeichen).');
+    const proposal = this.view.proposals.find((p) => p.id === id);
+    if (!proposal) throw new HttpError(404, 'Diesen Vorschlag gibt es nicht (mehr).');
+    if (proposal.status !== 'pending') throw new HttpError(409, 'Über diesen Vorschlag ist schon entschieden.');
+    const now = this.now();
+    if (!this.mock) {
+      const inbox = this.o.config.inbox;
+      if (!inbox) throw new HttpError(503, 'Kein Postfach für Entscheidungen eingerichtet (CUBEFARM_TRADING_INBOX).');
+      const name = crypto.randomBytes(8).toString('hex');
+      const temp = path.join(inbox, `.${name}.tmp`);
+      try {
+        await fs.writeFile(temp, JSON.stringify(decisionFile(proposal.id, clean.decision, clean.note, now)), { encoding: 'utf8', mode: 0o660 });
+        await fs.rename(temp, path.join(inbox, `${name}.proposal-decision`));
+      } catch {
+        await fs.rm(temp, { force: true, maxRetries: 3 }).catch(() => undefined);
+        throw new HttpError(503, 'Die Entscheidung konnte nicht ins Postfach gelegt werden.');
+      }
+    }
+    this.decided.set(proposal.id, clean.decision === 'approve' ? 'approved' : 'rejected');
+    const decided: ChangeProposal = { ...proposal, status: this.decided.get(proposal.id)!, decidedAt: now, note: clean.note };
+    this.view = { ...this.view, proposals: this.view.proposals.map((p) => (p.id === proposal.id ? decided : p)) };
+    this.o.changed(this.view);
+    return decided;
+  }
+
   /** The mock's research team answers after half a minute, clearly as a mock. */
   private mockAnswers(now: number): Inquiry[] {
     return this.sent.map((i) => (now - (i.askedAt ?? now) < 30_000 ? i : { ...i, status: 'answered', answeredAt: now, answer: mockAnswer(i.question) }));
@@ -194,6 +262,35 @@ export function mockBriefing(now: number) {
     },
     history: [{ at: now - 72 * 60_000, headline: 'MOCK · Krypto-Desk baut BTC auf' }],
     inquiries: [],
+    proposals: [
+      {
+        id: 'mockproposal1',
+        createdAt: now - 20 * 60_000,
+        symbol: 'TRUG',
+        pnl: -512.8,
+        returnPct: -10,
+        status: 'pending' as const,
+        decidedAt: null,
+        note: '',
+        summary: 'MOCK: Nach News um 14:10 stieg TRUG auf 3,81 $; der Movers-Desk kaufte um 16:31 bei 2,00 $, 47 % unter dem Hoch, im Abverkauf. Stop bei 1,80 $.',
+        rootCause: 'MOCK: Der Tagesgewinn (+55 %) wurde als Momentum gelesen; Tageshoch und Verlauf fehlten im Prompt.',
+        agreement: 'MOCK: Beide Prüfer sehen den späten Einstieg; einer nennt zusätzlich die Größe.',
+        changes: [
+          { rule: 'MOCK: Kein Movers-Kauf mehr als 30 % unter dem Tageshoch, außer per Stop-Order über einem neuen Hoch.', appliesTo: 'movers', why: 'MOCK: Abverkauf statt Momentum' },
+          { rule: 'MOCK: Aktien unter 5 $ höchstens 5 % des Kontos.', appliesTo: 'all', why: 'MOCK: große Spreads' },
+        ],
+        expectedImprovement: 'MOCK: Weniger Käufe in Abverkäufe; messbar am Abstand zum Tageshoch beim Kauf.',
+        reviews: [
+          { whatHappened: 'MOCK: Hoch 14:10, erster Blick 14:49, Kauf 16:31.', rootCause: 'MOCK: Später Einstieg', avoidable: 'yes' },
+          { whatHappened: 'MOCK: Kauf zwei Stunden nach der Spitze.', rootCause: 'MOCK: Fehlender Kursverlauf', avoidable: 'yes' },
+        ],
+        facts: [
+          { label: 'entry_at', value: '2026-12-01T16:31:46Z' },
+          { label: 'high_before_entry', value: '3.81' },
+          { label: 'pct_below_high_at_entry', value: '-47.51' },
+        ],
+      },
+    ],
     watchlist: [
       { symbol: 'TER', source: 'theme', note: 'Mock' },
       { symbol: 'SLV', source: 'inquiry', note: 'Mock' },

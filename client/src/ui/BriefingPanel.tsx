@@ -1,9 +1,10 @@
 // The desk briefing board up close (docs/desk-briefing.md): the CEO's latest briefing in full (what changed, the
 // watchlist with why and trigger, each position's thesis and exit plan, the planned moves, the sectors, the risks),
 // the earlier headlines, the watchlist, and the manager's questions to the research team with their answers. The
-// question box is the only thing here that sends anything: one question into MoneyPrint's inbox, never an order.
+// question box and the approve/reject of a loss review's proposed desk rules are the only things here that send
+// anything: one file into MoneyPrint's inbox, never an order.
 import { useEffect, useState } from 'react';
-import { QUESTION_MAX, type Inquiry } from '../../../shared/briefing';
+import { PROPOSAL_NOTE_MAX, QUESTION_MAX, type ChangeProposal, type Inquiry, type ProposalDecision } from '../../../shared/briefing';
 import { api } from '../api';
 import { formatDate, formatTime, useT } from '../i18n';
 import { useStore } from '../store';
@@ -61,6 +62,109 @@ function Answer({ q }: { q: Inquiry }) {
           )}
         </div>
       )}
+    </li>
+  );
+}
+
+const TARGETS = ['decide', 'movers', 'positions', 'all'];
+const FACTS = ['entry_at', 'entry_price', 'exit_at', 'exit_price', 'first_seen_at', 'high_before_entry', 'high_before_entry_at', 'pct_below_high_at_entry', 'minutes_since_high_at_entry'];
+const factValue = (label: string, value: string) => (label.endsWith('_at') && Number.isFinite(Date.parse(value)) ? when(Date.parse(value)) : value);
+
+function Proposal({ p }: { p: ChangeProposal }) {
+  const t = useT();
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const decide = async (decision: ProposalDecision) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await api.decideProposal(p.id, decision, note.trim());
+    } catch {
+      // the api already shows the error as a toast
+    } finally {
+      setBusy(false);
+    }
+  };
+  const statusClass = p.status === 'pending' ? 'queued' : p.status === 'approved' ? 'answered' : 'sent';
+  return (
+    <li className="briefing-question briefing-proposal">
+      <p className="briefing-q">
+        <span className="sym">{p.symbol}</span> <b>{p.pnl === null ? '' : `${p.pnl.toFixed(2)} $`}</b>
+        {p.returnPct !== null && <span className="trading-muted"> ({p.returnPct.toFixed(1)} %)</span>}{' '}
+        <span className={`briefing-status ${statusClass}`}>{t(`briefing.proposal.status.${p.status}`)}</span>
+        <span className="trading-muted"> · {when(p.createdAt)}</span>
+      </p>
+      <div className="briefing-answer">
+        <p>
+          <b>{t('briefing.proposal.happened')}:</b> {p.summary}
+        </p>
+        <p>
+          <b>{t('briefing.proposal.cause')}:</b> {p.rootCause}
+        </p>
+        {!!p.facts.length && (
+          <p className="trading-muted">
+            <b>{t('briefing.proposal.facts')}:</b>{' '}
+            {p.facts
+              .filter((f) => FACTS.includes(f.label))
+              .map((f) => `${t(`briefing.proposal.fact.${f.label.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())}` as 'briefing.proposal.fact.entryAt')}: ${factValue(f.label, f.value)}`)
+              .join(' · ')}
+          </p>
+        )}
+        {p.reviews.map((r, i) => (
+          <p key={i}>
+            <b>{t('briefing.proposal.reviewer', { n: i + 1 })}:</b> {r.whatHappened} <i>{r.rootCause}</i>
+            {r.avoidable && <span className="trading-muted"> · {t('briefing.proposal.avoidable', { value: r.avoidable })}</span>}
+          </p>
+        ))}
+        {p.agreement && (
+          <p>
+            <b>{t('briefing.proposal.agreement')}:</b> {p.agreement}
+          </p>
+        )}
+        <b>{t('briefing.proposal.changes')}</b>
+        <ul className="briefing-list">
+          {p.changes.map((c, i) => (
+            <li key={i}>
+              <span className="briefing-stance">{t(`briefing.proposal.target.${TARGETS.includes(c.appliesTo) ? c.appliesTo : 'all'}` as 'briefing.proposal.target.all')}</span> {c.rule}
+              {c.why && <span className="trading-muted"> · {c.why}</span>}
+            </li>
+          ))}
+        </ul>
+        {p.expectedImprovement && (
+          <p>
+            <b>{t('briefing.proposal.better')}:</b> {p.expectedImprovement}
+          </p>
+        )}
+        {p.note && (
+          <p className="trading-muted">
+            {t('briefing.proposal.note')}: {p.note}
+          </p>
+        )}
+        {p.status === 'approved' && <p className="briefing-sent">{t('briefing.proposal.applied')}</p>}
+        {p.status === 'pending' && (
+          <form
+            className="briefing-decide"
+            onSubmit={(e) => {
+              e.preventDefault();
+            }}
+          >
+            <input
+              value={note}
+              maxLength={PROPOSAL_NOTE_MAX}
+              placeholder={t('briefing.proposal.notePlaceholder')}
+              aria-label={t('briefing.proposal.notePlaceholder')}
+              onChange={(e) => setNote(e.target.value)}
+              onKeyDown={(e) => e.stopPropagation()} // typing here must not walk the player
+            />
+            <button type="button" disabled={busy} onClick={() => void decide('approve')}>
+              {t('briefing.proposal.approve')}
+            </button>
+            <button type="button" disabled={busy} onClick={() => void decide('reject')}>
+              {t('briefing.proposal.reject')}
+            </button>
+          </form>
+        )}
+      </div>
     </li>
   );
 }
@@ -144,6 +248,18 @@ export function BriefingPanel() {
           {v.error && <span className="trading-muted">{t('briefing.error', { error: v.error })}</span>}
         </div>
         {state === 'mock' && <p className="trading-mock">{t('briefing.mockBanner')}</p>}
+
+        {!!v.proposals.length && (
+          <section className="trading-card">
+            <h3>{t('briefing.proposals')}</h3>
+            <p className="trading-muted">{t('briefing.proposalsHint')}</p>
+            <ul className="briefing-questions">
+              {v.proposals.map((p) => (
+                <Proposal key={p.id} p={p} />
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="trading-card">
           <h3>{b?.headline || t('briefing.none')}</h3>

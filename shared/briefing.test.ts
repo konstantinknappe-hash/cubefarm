@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanQuestion, parseBriefing } from './briefing.ts';
+import { cleanDecision, cleanQuestion, parseBriefing } from './briefing.ts';
 
 const sample = {
   schema: 'moneyprint.briefing/v1',
@@ -66,6 +66,41 @@ describe('parseBriefing', () => {
   it('refuses another format and tolerates an empty briefing', () => {
     expect(() => parseBriefing({ schema: 'other' })).toThrow('unknown format');
     expect(parseBriefing({ schema: 'moneyprint.briefing/v1', briefing: null }).briefing).toBeNull();
+  });
+});
+
+describe('loss review proposals', () => {
+  it('reads bounded proposals with known facts only and checks decisions', () => {
+    const parsed = parseBriefing({
+      schema: 'moneyprint.briefing/v1',
+      proposals: [
+        {
+          id: 'abc123def',
+          status: 'weird',
+          symbol: 'TRUG',
+          pnl: -512.8,
+          return_pct: -10,
+          summary: 'x'.repeat(2000),
+          root_cause: 'Fade',
+          changes: [{ rule: 'Regel', applies_to: 'movers' }, { rule: '' }, { rule: 'a' }, { rule: 'b' }],
+          reviews: [{ what_happened: 'A', root_cause: 'B', avoidable: 'yes' }],
+          facts: { pct_below_high_at_entry: -47.51, secret: 'no', entry_at: '2026-12-01T16:31:46Z' },
+        },
+        { id: '../bad', status: 'pending' },
+      ],
+    });
+    expect(parsed.proposals).toHaveLength(1);
+    const [p] = parsed.proposals;
+    expect(p.status).toBe('pending');
+    expect(p.summary).toHaveLength(800);
+    expect(p.changes.map((c) => c.rule)).toEqual(['Regel', 'a']);
+    expect(p.facts).toEqual([
+      { label: 'entry_at', value: '2026-12-01T16:31:46Z' },
+      { label: 'pct_below_high_at_entry', value: '-47.51' },
+    ]);
+    expect(cleanDecision('approve', '  ok  ')).toEqual({ decision: 'approve', note: 'ok' });
+    expect(cleanDecision('delete', '')).toBeNull();
+    expect(cleanDecision('reject', 'x'.repeat(501))).toBeNull();
   });
 });
 

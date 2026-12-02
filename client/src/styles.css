@@ -5358,6 +5358,37 @@ html[data-reduce-motion] .trading-table tr.fresh {
 .briefing-sent {
   color: #22e39a;
 }
+.briefing-decide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.briefing-decide input {
+  flex: 1 1 12rem;
+  font: inherit;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid #1f2a3d;
+  background: #0a0e16;
+  color: #f4f7fb;
+}
+.briefing-decide button {
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  border: 0;
+  font-weight: 700;
+  cursor: pointer;
+  background: #22e39a;
+  color: #0a0e16;
+}
+.briefing-decide button + button {
+  background: #ff5d6c;
+}
+.briefing-decide button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .briefing-question {
   padding: 0.5rem 0;
   border-bottom: 1px solid rgba(120, 160, 220, 0.12);
