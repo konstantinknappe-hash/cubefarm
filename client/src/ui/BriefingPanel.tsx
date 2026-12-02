@@ -4,7 +4,7 @@
 // question box and the approve/reject of a loss review's proposed desk rules are the only things here that send
 // anything: one file into MoneyPrint's inbox, never an order.
 import { useEffect, useState } from 'react';
-import { PROPOSAL_NOTE_MAX, QUESTION_MAX, type ChangeProposal, type Inquiry, type ProposalDecision } from '../../../shared/briefing';
+import { PROPOSAL_NOTE_MAX, QUESTION_MAX, RULE_TARGETS, type ChangeProposal, type Inquiry, type ProposalDecision, type RuleChoice } from '../../../shared/briefing';
 import { api } from '../api';
 import { formatDate, formatTime, useT } from '../i18n';
 import { useStore } from '../store';
@@ -66,7 +66,7 @@ function Answer({ q }: { q: Inquiry }) {
   );
 }
 
-const TARGETS = ['decide', 'movers', 'positions', 'all'];
+const TARGETS: readonly string[] = RULE_TARGETS;
 const FACTS = ['entry_at', 'entry_price', 'exit_at', 'exit_price', 'first_seen_at', 'high_before_entry', 'high_before_entry_at', 'pct_below_high_at_entry', 'minutes_since_high_at_entry'];
 const factValue = (label: string, value: string) => (label.endsWith('_at') && Number.isFinite(Date.parse(value)) ? when(Date.parse(value)) : value);
 
@@ -74,11 +74,17 @@ function Proposal({ p }: { p: ChangeProposal }) {
   const t = useT();
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  // Which rules to take over and for which desk; all, as proposed, until the manager changes it.
+  const [picks, setPicks] = useState(() => p.changes.map((c) => ({ take: true, target: TARGETS.includes(c.proposedAppliesTo) ? c.proposedAppliesTo : 'all' })));
+  const taken = picks.filter((x) => x.take).length;
+  const asProposed = picks.every((x, i) => x.take && x.target === p.changes[i].proposedAppliesTo);
+  const rules: RuleChoice[] | null = asProposed ? null : picks.flatMap((x, i) => (x.take ? [{ index: i, appliesTo: x.target }] : []));
+  const setPick = (i: number, patch: Partial<{ take: boolean; target: string }>) => setPicks((all) => all.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const decide = async (decision: ProposalDecision) => {
-    if (busy) return;
+    if (busy || (decision === 'approve' && !taken)) return;
     setBusy(true);
     try {
-      await api.decideProposal(p.id, decision, note.trim());
+      await api.decideProposal(p.id, decision, note.trim(), decision === 'approve' ? rules : null);
     } catch {
       // the api already shows the error as a toast
     } finally {
@@ -122,13 +128,38 @@ function Proposal({ p }: { p: ChangeProposal }) {
           </p>
         )}
         <b>{t('briefing.proposal.changes')}</b>
-        <ul className="briefing-list">
-          {p.changes.map((c, i) => (
-            <li key={i}>
-              <span className="briefing-stance">{t(`briefing.proposal.target.${TARGETS.includes(c.appliesTo) ? c.appliesTo : 'all'}` as 'briefing.proposal.target.all')}</span> {c.rule}
-              {c.why && <span className="trading-muted"> · {c.why}</span>}
-            </li>
-          ))}
+        {p.status === 'pending' && <p className="trading-muted small">{t('briefing.proposal.pickHint')}</p>}
+        <ul className="briefing-list briefing-rules">
+          {p.changes.map((c, i) => {
+            const target = (x: string) => t(`briefing.proposal.target.${TARGETS.includes(x) ? x : 'all'}` as 'briefing.proposal.target.all');
+            const pending = p.status === 'pending';
+            return (
+              <li key={i} className={c.accepted === false ? 'briefing-rule-dropped' : undefined}>
+                {pending ? (
+                  <label className="briefing-rule-pick">
+                    <input type="checkbox" checked={picks[i]?.take ?? true} onChange={(e) => setPick(i, { take: e.target.checked })} aria-label={t('briefing.proposal.take')} />
+                    <select value={picks[i]?.target ?? 'all'} disabled={!picks[i]?.take} onChange={(e) => setPick(i, { target: e.target.value })} onKeyDown={(e) => e.stopPropagation()} aria-label={t('briefing.proposal.forDesk')}>
+                      {TARGETS.map((x) => (
+                        <option key={x} value={x}>
+                          {target(x)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <span className="briefing-stance">
+                    {c.accepted === true ? '✓ ' : c.accepted === false ? '✗ ' : ''}
+                    {target(c.appliesTo)}
+                  </span>
+                )}{' '}
+                {c.rule}
+                {c.why && <span className="trading-muted"> · {c.why}</span>}
+                {!pending && c.accepted && c.appliesTo !== c.proposedAppliesTo && (
+                  <span className="trading-muted"> · {t('briefing.proposal.movedFrom', { desk: target(c.proposedAppliesTo) })}</span>
+                )}
+              </li>
+            );
+          })}
         </ul>
         {p.expectedImprovement && (
           <p>
@@ -156,8 +187,8 @@ function Proposal({ p }: { p: ChangeProposal }) {
               onChange={(e) => setNote(e.target.value)}
               onKeyDown={(e) => e.stopPropagation()} // typing here must not walk the player
             />
-            <button type="button" disabled={busy} onClick={() => void decide('approve')}>
-              {t('briefing.proposal.approve')}
+            <button type="button" disabled={busy || !taken} onClick={() => void decide('approve')}>
+              {taken === p.changes.length ? t('briefing.proposal.approve') : t('briefing.proposal.approveSome', { n: taken, total: p.changes.length })}
             </button>
             <button type="button" disabled={busy} onClick={() => void decide('reject')}>
               {t('briefing.proposal.reject')}

@@ -16,7 +16,8 @@ import {
   type BriefingView,
   type ChangeProposal,
   type Inquiry,
-  type ProposalStatus,
+  type RuleChoice,
+  applyDecision,
 } from '../shared/briefing.ts';
 import { HttpError } from './httpError.ts';
 import { readError, type Fetcher } from './trading.ts';
@@ -64,13 +65,20 @@ export function briefingConfig(env: NodeJS.ProcessEnv): BriefingConfig {
 }
 
 /** The inbox file with the manager's decision (moneyprint.analysts.loss_review.read_proposal_decisions). */
-export function decisionFile(proposalId: string, decision: 'approve' | 'reject', note: string, decidedAt: number) {
-  return { proposal_id: proposalId, decision, note, decided_by: 'manager', decided_at: new Date(decidedAt).toISOString() };
+export function decisionFile(proposalId: string, decision: 'approve' | 'reject', note: string, decidedAt: number, rules: RuleChoice[] | null = null) {
+  return {
+    proposal_id: proposalId,
+    decision,
+    note,
+    decided_by: 'manager',
+    decided_at: new Date(decidedAt).toISOString(),
+    ...(decision === 'approve' && rules ? { rules: rules.map((r) => ({ index: r.index, applies_to: r.appliesTo })) } : {}),
+  };
 }
 
 /** Proposals as the board shows them: a decision sent from here counts until MoneyPrint reports its own. */
-export function withDecisions(proposals: ChangeProposal[], decided: Map<string, ProposalStatus>): ChangeProposal[] {
-  return proposals.map((p) => (p.status === 'pending' && decided.has(p.id) ? { ...p, status: decided.get(p.id)! } : p));
+export function withDecisions(proposals: ChangeProposal[], decided: Map<string, ChangeProposal>): ChangeProposal[] {
+  return proposals.map((p) => (p.status === 'pending' && decided.has(p.id) ? decided.get(p.id)! : p));
 }
 
 /** The inbox file MoneyPrint reads (moneyprint.analysts.briefing.read_inbox). */
@@ -86,7 +94,7 @@ export class BriefingService {
   /** Questions sent from this office that MoneyPrint hasn't listed yet, newest first. */
   private sent: Inquiry[] = [];
   /** Decisions sent from this office, until MoneyPrint reports the proposal as decided. */
-  private decided = new Map<string, ProposalStatus>();
+  private decided = new Map<string, ChangeProposal>();
   /** Proposal ids already seen; null until the first good read, so a restart doesn't ring the phone again. */
   private known: Set<string> | null = null;
 
@@ -191,9 +199,9 @@ export class BriefingService {
   }
 
   /** The manager approves or rejects a proposal: one file in MoneyPrint's inbox; only approved rules reach the desk. */
-  async decide(id: unknown, rawDecision: unknown, rawNote: unknown): Promise<ChangeProposal> {
-    const clean = cleanDecision(rawDecision, rawNote);
-    if (!clean) throw new HttpError(400, 'Bitte annehmen oder ablehnen (Notiz höchstens 500 Zeichen).');
+  async decide(id: unknown, rawDecision: unknown, rawNote: unknown, rawRules?: unknown): Promise<ChangeProposal> {
+    const clean = cleanDecision(rawDecision, rawNote, rawRules);
+    if (!clean) throw new HttpError(400, 'Bitte annehmen (mindestens eine Regel) oder ablehnen; Notiz höchstens 500 Zeichen.');
     const proposal = this.view.proposals.find((p) => p.id === id);
     if (!proposal) throw new HttpError(404, 'Diesen Vorschlag gibt es nicht (mehr).');
     if (proposal.status !== 'pending') throw new HttpError(409, 'Über diesen Vorschlag ist schon entschieden.');
@@ -204,15 +212,15 @@ export class BriefingService {
       const name = crypto.randomBytes(8).toString('hex');
       const temp = path.join(inbox, `.${name}.tmp`);
       try {
-        await fs.writeFile(temp, JSON.stringify(decisionFile(proposal.id, clean.decision, clean.note, now)), { encoding: 'utf8', mode: 0o660 });
+        await fs.writeFile(temp, JSON.stringify(decisionFile(proposal.id, clean.decision, clean.note, now, clean.rules)), { encoding: 'utf8', mode: 0o660 });
         await fs.rename(temp, path.join(inbox, `${name}.proposal-decision`));
       } catch {
         await fs.rm(temp, { force: true, maxRetries: 3 }).catch(() => undefined);
         throw new HttpError(503, 'Die Entscheidung konnte nicht ins Postfach gelegt werden.');
       }
     }
-    this.decided.set(proposal.id, clean.decision === 'approve' ? 'approved' : 'rejected');
-    const decided: ChangeProposal = { ...proposal, status: this.decided.get(proposal.id)!, decidedAt: now, note: clean.note };
+    const decided = applyDecision(proposal, clean.decision, clean.note, clean.rules, now);
+    this.decided.set(proposal.id, decided);
     this.view = { ...this.view, proposals: this.view.proposals.map((p) => (p.id === proposal.id ? decided : p)) };
     this.o.changed(this.view);
     return decided;
@@ -276,8 +284,8 @@ export function mockBriefing(now: number) {
         rootCause: 'MOCK: Der Tagesgewinn (+55 %) wurde als Momentum gelesen; Tageshoch und Verlauf fehlten im Prompt.',
         agreement: 'MOCK: Beide Prüfer sehen den späten Einstieg; einer nennt zusätzlich die Größe.',
         changes: [
-          { rule: 'MOCK: Kein Movers-Kauf mehr als 30 % unter dem Tageshoch, außer per Stop-Order über einem neuen Hoch.', appliesTo: 'movers', why: 'MOCK: Abverkauf statt Momentum' },
-          { rule: 'MOCK: Aktien unter 5 $ höchstens 5 % des Kontos.', appliesTo: 'all', why: 'MOCK: große Spreads' },
+          { rule: 'MOCK: Kein Movers-Kauf mehr als 30 % unter dem Tageshoch, außer per Stop-Order über einem neuen Hoch.', appliesTo: 'movers', proposedAppliesTo: 'movers', why: 'MOCK: Abverkauf statt Momentum', accepted: null },
+          { rule: 'MOCK: Aktien unter 5 $ höchstens 5 % des Kontos.', appliesTo: 'positions', proposedAppliesTo: 'positions', why: 'MOCK: große Spreads', accepted: null },
         ],
         expectedImprovement: 'MOCK: Weniger Käufe in Abverkäufe; messbar am Abstand zum Tageshoch beim Kauf.',
         reviews: [

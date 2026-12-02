@@ -5358,6 +5358,24 @@ html[data-reduce-motion] .trading-table tr.fresh {
 .briefing-sent {
   color: #22e39a;
 }
+.briefing-rule-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.briefing-rule-pick select {
+  font: inherit;
+  font-size: 0.8em;
+  padding: 0.1rem 0.3rem;
+  border-radius: 6px;
+  border: 1px solid #1f2a3d;
+  background: #0a0e16;
+  color: #ffc04d;
+}
+.briefing-rule-dropped {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
 .briefing-decide {
   display: flex;
   flex-wrap: wrap;

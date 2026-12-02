@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanDecision, cleanQuestion, parseBriefing } from './briefing.ts';
+import { applyDecision, cleanDecision, cleanQuestion, parseBriefing } from './briefing.ts';
 
 const sample = {
   schema: 'moneyprint.briefing/v1',
@@ -98,9 +98,28 @@ describe('loss review proposals', () => {
       { label: 'entry_at', value: '2026-12-01T16:31:46Z' },
       { label: 'pct_below_high_at_entry', value: '-47.51' },
     ]);
-    expect(cleanDecision('approve', '  ok  ')).toEqual({ decision: 'approve', note: 'ok' });
+    expect(cleanDecision('approve', '  ok  ')).toEqual({ decision: 'approve', note: 'ok', rules: null });
     expect(cleanDecision('delete', '')).toBeNull();
     expect(cleanDecision('reject', 'x'.repeat(501))).toBeNull();
+    expect(cleanDecision('approve', '', [{ index: 1, appliesTo: 'movers' }, { index: 0 }])).toEqual({
+      decision: 'approve',
+      note: '',
+      rules: [
+        { index: 0, appliesTo: null },
+        { index: 1, appliesTo: 'movers' },
+      ],
+    });
+    expect(cleanDecision('approve', '', [])).toBeNull();
+    expect(cleanDecision('approve', '', [{ index: 5 }])).toBeNull();
+    expect(cleanDecision('approve', '', [{ index: 0 }, { index: 0 }])).toBeNull();
+    expect(cleanDecision('approve', '', [{ index: 0, appliesTo: 'orders' }])).toBeNull();
+    expect(cleanDecision('reject', '', [{ index: 9 }])).toEqual({ decision: 'reject', note: '', rules: null });
+    const proposal = parsed.proposals[0];
+    const decided = applyDecision(proposal, 'approve', 'ok', [{ index: 1, appliesTo: 'decide' }], 1);
+    expect(decided.changes.map((c) => [c.accepted, c.appliesTo])).toEqual([
+      [false, 'movers'],
+      [true, 'decide'],
+    ]);
   });
 });
 

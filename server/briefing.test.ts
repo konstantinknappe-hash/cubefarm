@@ -108,6 +108,13 @@ describe('BriefingService', () => {
     await service.poll(); // MoneyPrint hasn't read it yet: the board keeps the decision
     expect(service.current().proposals[0].status).toBe('approved');
     await expect(service.decide('newproposal1', 'reject', '')).rejects.toMatchObject({ status: 409 });
+    await expect(service.decide('oldproposal1', 'approve', '', [])).rejects.toMatchObject({ status: 400 });
+    const partly = await service.decide('oldproposal1', 'approve', '', [{ index: 0, appliesTo: 'decide' }]);
+    expect(partly.changes[0]).toMatchObject({ accepted: true, appliesTo: 'decide', proposedAppliesTo: 'movers' });
+    const partlyFile = (await fs.readdir(inbox)).filter((f) => f.endsWith('.proposal-decision')).map((f) => path.join(inbox, f));
+    const bodies = await Promise.all(partlyFile.map(async (f) => JSON.parse(await fs.readFile(f, 'utf8'))));
+    expect(bodies.find((b) => b.proposal_id === 'oldproposal1')).toMatchObject({ rules: [{ index: 0, applies_to: 'decide' }] });
+    expect(bodies.find((b) => b.proposal_id === 'newproposal1')).not.toHaveProperty('rules');
     await expect(service.decide('nope', 'approve', '')).rejects.toMatchObject({ status: 404 });
     await expect(service.decide('oldproposal1', 'maybe', '')).rejects.toMatchObject({ status: 400 });
     service.stop();
