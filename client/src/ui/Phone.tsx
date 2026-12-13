@@ -1,6 +1,6 @@
 import { TranslatedLabel } from './TranslatedLabel';
 import { t as tr, useT } from '../i18n';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import { floorPrCounts, isBusy, pendingRequests, unreadMessages, useStore, type PhoneTab } from '../store';
 import { CEO_ID, type AgentCli, type CliView, type EffortLevel, type HireRequestView, type PhoneMessage, type SwarmSettings } from '../../../shared/types';
@@ -17,6 +17,7 @@ import { HolidayStrip } from './HolidayStrip';
 import { replayKind } from './voiceQueue';
 import { CLAUDE_MODELS, effectiveModel, effortsFor, fitEffort } from '../../../shared/models';
 import { EffortOptions, ModelNotice, ModelOptions, useModels } from './ModelPicker';
+import './trading/tablet-shell.css';
 
 // The manager's phone: text the CEO, decide on team changes, see the whole company at a glance
 // without walking anywhere, and play a game while the team works. Press P anywhere in the office.
@@ -30,6 +31,7 @@ async function attempt<T>(fn: () => Promise<T>): Promise<T | undefined> {
 }
 
 const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const TradingTablet = lazy(() => import('./TradingTablet').then(({ TradingTablet }) => ({ default: TradingTablet })));
 
 function Avatar({ name, color, size = 34 }: { name: string; color: string; size?: number }) {
   return (
@@ -614,7 +616,7 @@ const waitingNow = () => {
 export function Phone({ tab: initialTab, requestId }: { tab?: PhoneTab; requestId?: string }) {
   const t = useT();
   const [tab, setTab] = useState<PhoneTab>(() =>
-    resumeGames && !requestId && waitingNow() <= resumeGames.waiting ? 'games' : (initialTab ?? (requestId ? 'hires' : 'chat')),
+    initialTab ?? (requestId ? 'hires' : resumeGames && waitingNow() <= resumeGames.waiting ? 'games' : 'chat'),
   );
   const [game, setGame] = useState<GameId | null>(() => (tab === 'games' ? (resumeGames?.game ?? null) : null));
   const where = useRef({ tab, game });
@@ -666,22 +668,28 @@ export function Phone({ tab: initialTab, requestId }: { tab?: PhoneTab; requestI
     ['hires', '👥', t('phone.tabTeam'), pending],
     ['company', '📊', t('phone.tabCompany'), 0],
     ['games', '🎮', t('phone.tabGames'), 0],
+    ['tradingDashboard', '📈', t('tablet.navigation.title'), 0],
   ];
+  const dashboard = tab === 'tradingDashboard';
   return (
-    <div className="overlay phone-overlay" onMouseDown={(e) => e.target === e.currentTarget && closeOverlay()}>
-      <div className="phone" ref={box} role="dialog" aria-modal="true" aria-label={t('phone.aria')} tabIndex={-1}>
-        <div className="phone-status" aria-hidden>
+    <div className={`overlay phone-overlay${dashboard ? ' trading-tablet-overlay' : ''}`} onMouseDown={(e) => e.target === e.currentTarget && closeOverlay()}>
+      <div className="phone" ref={box} role="dialog" aria-modal="true"
+        aria-label={t(dashboard ? 'tablet.navigation.title' : 'phone.aria')} tabIndex={-1}>
+        {!dashboard && <div className="phone-status" aria-hidden>
           <span>{clock(now)}</span>
           <span className="phone-notch" />
           <span>📶 🔋</span>
-        </div>
-        <HolidayStrip />
+        </div>}
+        {!dashboard && <HolidayStrip />}
         <div className="phone-screen">
-          {tab !== 'games' && <LobbyNudge />}
+          {tab !== 'games' && !dashboard && <LobbyNudge />}
           {tab === 'chat' && <Chat />}
           {tab === 'hires' && <TeamChanges focusId={requestId} />}
           {tab === 'company' && <Company />}
           {tab === 'games' && <Games game={game} onGame={setGame} />}
+          {dashboard && <Suspense fallback={<p className="phone-scroll" role="status">{t('tablet.navigation.loading')}</p>}>
+            <TradingTablet />
+          </Suspense>}
         </div>
         <nav className="phone-tabs" role="tablist" aria-label={tr('uiExtra.phone')}>
           {tabs.map(([k, icon, label, badge]) => (

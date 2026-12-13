@@ -47,8 +47,8 @@ export const test = base.extend<{ page: Page }>({
  */
 export async function enterOffice(page: Page, { loaded = false } = {}) {
   if (!loaded) await page.goto('/?lang=en');
-  const enter = page.getByRole('button', { name: 'Enter the office' });
-  const skipSetup = page.getByRole('button', { name: /skip setup/i });
+  const enter = page.getByRole('button', { name: /^(Enter the office|Büro betreten)$/ });
+  const skipSetup = page.getByRole('button', { name: /skip setup|setup überspringen/i });
   await expect(enter.or(skipSetup)).toBeVisible();
   if (await skipSetup.isVisible()) await skipSetup.click();
   else {
@@ -60,7 +60,14 @@ export async function enterOffice(page: Page, { loaded = false } = {}) {
   await expect(phoneButton(page)).toBeVisible(); // the HUD only shows it once you're inside
 }
 
-export const phoneButton = (page: Page) => page.getByTitle('Your phone (P)');
+export const phoneButton = (page: Page) => page.getByTestId('office-phone');
+
+export async function openTradingTablet(page: Page) {
+  await page.keyboard.press('p');
+  await page.getByRole('tab', { name: /^(Handelsdashboard|Trading dashboard)$/ }).click();
+  await page.locator('.tablet-language').selectOption('de-DE');
+  await expect(page.getByRole('heading', { name: 'Handelsdashboard', exact: true })).toBeVisible();
+}
 
 /** Puts the player at `spot` when the office next loads: call it before enterOffice. */
 export async function startAt(page: Page, spot: SavedView) {

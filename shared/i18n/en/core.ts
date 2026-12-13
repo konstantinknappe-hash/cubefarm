@@ -1,4 +1,6 @@
 export const core = {
+  'tablet.navigation.title': 'Trading dashboard',
+  'tablet.navigation.loading': 'Loading trading dashboard…',
   'core.confirm.cancel': 'Cancel',
   'core.confirm.ok': 'OK',
   'core.confirm.enter': 'Enter',

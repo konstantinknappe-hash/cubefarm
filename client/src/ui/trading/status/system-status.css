@@ -1,0 +1,141 @@
+.trading-tablet-overlay :is(.status-host, .status-shell) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.trading-tablet-overlay .status-host[hidden], .trading-tablet-overlay .status-view[hidden] { display: none; }
+.trading-tablet-overlay .status-shell { padding: 0; gap: 0; }
+.trading-tablet-overlay .status-header, .trading-tablet-overlay .status-nav { padding: 8px 14px; }
+.trading-tablet-overlay .status-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.trading-tablet-overlay .status-header h2 { margin: 0 0 2px; }
+.trading-tablet-overlay .status-meta { color: #b6c3d2; font-size: .79rem; line-height: 1.4; }
+.trading-tablet-overlay .status-meta strong { color: #8ddce6; }
+.trading-tablet-overlay :is(.status-header-actions, .status-nav, .status-filters, .status-pagination, .status-legend) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 6px;
+}
+.trading-tablet-overlay .status-nav { border-top: 1px solid #293849; border-bottom: 1px solid #293849; }
+.trading-tablet-overlay .status-nav .btn[aria-current] { color: #c8f7ff; border-color: #3eaabc; background: #193645; }
+.trading-tablet-overlay .status-scroll {
+  padding: 10px 14px 14px;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: block;
+}
+.trading-tablet-overlay .status-view { display: grid; align-content: start; gap: 10px; min-width: 0; }
+.trading-tablet-overlay :is(.status-panel, .status-transport, .status-detail) {
+  min-width: 0;
+  border: 1px solid #304053;
+  border-radius: 8px;
+  background: #151f2c;
+  padding: 10px 12px;
+  scroll-margin: 10px;
+}
+.trading-tablet-overlay .status-transport { margin-bottom: 10px; }
+.trading-tablet-overlay .status-transport-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.trading-tablet-overlay .status-transport summary { cursor: pointer; margin-top: 2px; }
+.trading-tablet-overlay :is(.status-panel-head, .status-detail > header) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin-bottom: 6px;
+}
+.trading-tablet-overlay :is(.status-panel, .status-transport) h3 { font-size: 1rem; line-height: 1.3; }
+.trading-tablet-overlay .status-shell .strategy-info { flex: 0 0 auto; vertical-align: middle; }
+.trading-tablet-overlay .status-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.trading-tablet-overlay .status-grid-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.trading-tablet-overlay .status-card { display: flex; flex-direction: column; min-width: 0; min-height: 104px; gap: 4px; padding: 8px 10px; }
+.trading-tablet-overlay .status-card-label { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: .82rem; }
+.trading-tablet-overlay .status-value { font-size: clamp(1rem, 1.9vw, 1.33rem); font-weight: 720; line-height: 1.18; overflow-wrap: normal; }
+.trading-tablet-overlay .status-value .status-link > span { font-size: .73em; vertical-align: 10%; }
+.trading-tablet-overlay .status-link { border: 0; background: none; padding: 0; color: #91e2ef; font: inherit; text-align: left; cursor: pointer; }
+.trading-tablet-overlay .status-link:hover { text-decoration: underline; }
+.trading-tablet-overlay .status-value .status-link { color: inherit; }
+.trading-tablet-overlay .status-badge { border: 1px solid currentColor; border-radius: 4px; padding: 1px 5px; font-size: .75rem; line-height: 1.4; display: inline-block; }
+.trading-tablet-overlay .status-tone-neutral { color: #c3cfda; }
+.trading-tablet-overlay .status-tone-good { color: #8fe6ae; }
+.trading-tablet-overlay .status-tone-blue { color: #91dfe9; }
+.trading-tablet-overlay .status-tone-warn { color: #ffd180; }
+.trading-tablet-overlay .status-tone-bad { color: #ffabae; }
+.trading-tablet-overlay .status-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 4px 12px;
+  margin: 6px 0;
+}
+.trading-tablet-overlay .status-facts > div { min-width: 0; padding-block: 4px; border-bottom: 1px solid #2a394b; }
+.trading-tablet-overlay .status-facts dt { color: #b6c3d2; font-size: .76rem; margin-bottom: 3px; }
+.trading-tablet-overlay .status-facts dd { margin: 0; font-size: .83rem; line-height: 1.35; overflow-wrap: break-word; }
+.trading-tablet-overlay .status-list { display: grid; list-style: none; margin: 0; padding: 0; gap: 4px; }
+.trading-tablet-overlay .status-list li { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; padding: 5px 0; border-top: 1px solid #28394c; }
+.trading-tablet-overlay .status-filter { display: inline-flex; flex-direction: column; gap: 2px; max-width: 100%; color: #b6c3d2; font-size: .76rem; }
+.trading-tablet-overlay .status-filter :is(input, select) { color: #edf4fa; background: #111925; border: 1px solid #405369; border-radius: 5px; padding: 4px 7px; font: inherit; min-height: 29px; max-width: 100%; }
+.trading-tablet-overlay .status-filters { margin: 6px 0; }
+.trading-tablet-overlay .status-table-scroll { max-width: 100%; overflow: auto; margin: 3px 0; }
+.trading-tablet-overlay .status-table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: .79rem; }
+.trading-tablet-overlay .status-table :is(th, td) { padding: 5px 6px; border-bottom: 1px solid #2a394b; text-align: left; }
+.trading-tablet-overlay .status-table th { background: #192636; color: #cbd9e7; position: sticky; top: 0; }
+.trading-tablet-overlay .status-table th button { background: none; border: 0; color: inherit; font: inherit; padding: 0; text-align: left; cursor: pointer; }
+.trading-tablet-overlay .status-table th button span { color: #8cdbe7; }
+.trading-tablet-overlay .status-selected { background: #223b4b; }
+.trading-tablet-overlay .status-pagination { justify-content: flex-end; margin-top: 5px; }
+.trading-tablet-overlay .status-detail { background: #1a2a3a; margin-top: 8px; }
+.trading-tablet-overlay .status-detail .status-link + .status-link { margin-left: 7px; }
+.trading-tablet-overlay .status-alert { margin: 4px 0 8px; padding: 6px 9px; color: #ffd180; background: #302819; border-left: 3px solid #d5a856; }
+.trading-tablet-overlay .status-empty { padding: 8px 0; }
+.trading-tablet-overlay .status-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; gap: 8px; margin: 0; padding: 0; }
+.trading-tablet-overlay .status-roles li { display: grid; align-content: start; gap: 4px; background: #192636; padding: 7px; border-radius: 5px; }
+.trading-tablet-overlay .status-roles li span { color: #c3cfda; font-size: .79rem; }
+.trading-tablet-overlay .status-chart { margin: 6px 0 0; }
+.trading-tablet-overlay .status-chart-body { display: grid; grid-template-columns: minmax(30px, 55px) 1fr; gap: 5px; margin-top: 5px; }
+.trading-tablet-overlay .status-chart-axis { display: flex; flex-direction: column; justify-content: space-between; color: #b6c3d2; font-size: .7rem; padding-bottom: 21px; }
+.trading-tablet-overlay .status-chart-buckets { display: grid; min-width: 0; column-gap: 4px; }
+.trading-tablet-overlay .status-chart-bucket { display: grid; grid-template-rows: 74px minmax(20px, auto); text-align: center; color: #b6c3d2; font-size: .68rem; min-width: 0; }
+.trading-tablet-overlay .status-bars { display: flex; justify-content: center; align-items: flex-end; gap: 2px; border: 0; border-bottom: 1px solid #607993; padding: 0 1px; min-width: 0; color: #b6c3d2; background: #182434; cursor: pointer; }
+.trading-tablet-overlay .status-bar { display: block; width: min(22%, 18px); border-radius: 2px 2px 0 0; }
+.trading-tablet-overlay .status-bar[data-zero="true"] { min-height: 2px; opacity: .63; }
+.trading-tablet-overlay :is(.status-bars-missing, .status-legend-missing) { background: repeating-linear-gradient(135deg, #182434 0 4px, #29394b 4px 6px); }
+.trading-tablet-overlay .status-series-0 { background: #75c9e8; }
+.trading-tablet-overlay .status-series-1 { background: #f68589; }
+.trading-tablet-overlay .status-series-2 { background: #e6ba71; }
+.trading-tablet-overlay .status-chart:is([data-domain="tasks"], [data-domain="invocations"]) .status-series-0 { background: #8fe6ae; }
+.trading-tablet-overlay .status-chart[data-domain="tasks"] .status-series-2 { background: #a1aebd; }
+.trading-tablet-overlay .status-chart[data-domain="diagnostics"] .status-series-0 { background: #f68589; }
+.trading-tablet-overlay .status-chart[data-domain="diagnostics"] .status-series-1 { background: #e6ba71; }
+.trading-tablet-overlay .status-chart[data-domain="diagnostics"] .status-series-2 { background: #75c9e8; }
+.trading-tablet-overlay .status-legend { list-style: none; padding: 0; margin: 4px 0; color: #c3cfda; font-size: .74rem; }
+.trading-tablet-overlay .status-legend li { display: flex; align-items: center; gap: 4px; }
+.trading-tablet-overlay .status-legend li span { display: inline-block; width: 12px; height: 8px; border-radius: 2px; }
+.trading-tablet-overlay .status-chart-caption { color: #c8f7ff; font-size: .76rem; margin-bottom: 5px; }
+.trading-tablet-overlay .status-budget-meter { display: grid; gap: 3px; font-size: .79rem; max-width: 290px; }
+.trading-tablet-overlay .status-budget-meter meter { width: 100%; }
+.trading-tablet-overlay .status-footer { margin-top: 10px; }
+
+@media (max-width: 990px) {
+  .trading-tablet-overlay .status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trading-tablet-overlay .status-grid-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .trading-tablet-overlay :is(.status-header, .status-nav, .status-scroll) { padding-inline: 8px; }
+  .trading-tablet-overlay .status-grid-three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trading-tablet-overlay .status-table thead { display: block; }
+  .trading-tablet-overlay .status-table :is(thead, tbody) tr { display: flex; flex-wrap: wrap; align-items: center; padding: 4px 0; }
+  .trading-tablet-overlay .status-table tbody td { display: inline-flex; align-items: center; gap: 4px; border: 0; }
+  .trading-tablet-overlay .status-table tbody tr + tr { border-top: 1px solid #304053; }
+  .trading-tablet-overlay .status-table tbody td::before { content: attr(data-label); color: #b6c3d2; font-size: .7rem; }
+  .trading-tablet-overlay .status-table tbody td:first-child::before { display: none; }
+}

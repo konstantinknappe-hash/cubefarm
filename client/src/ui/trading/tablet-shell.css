@@ -1,0 +1,76 @@
+.overlay.trading-tablet-overlay {
+  z-index: 46;
+  place-items: center;
+  padding: 0;
+}
+
+.trading-tablet-overlay .phone {
+  width: min(96vw, calc(90vw / var(--ui-scale, 1)));
+  height: min(94dvh, calc(88dvh / var(--ui-scale, 1)));
+  border-radius: 20px;
+}
+
+.trading-tablet-overlay .phone-screen {
+  background: #0a0e16;
+  border-radius: 12px;
+}
+
+.trading-tablet-header,
+.trading-tablet-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 8px 12px;
+  color: #f4f7fb;
+  background: #23263a;
+}
+
+.trading-tablet-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.trading-tablet-header h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.trading-tablet-header > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trading-tablet-nav {
+  overflow: auto;
+  padding-block: 0 8px;
+}
+
+.trading-tablet-nav .phone-tab {
+  flex: 0 1 auto;
+  min-width: max-content;
+  padding-inline: 12px;
+}
+
+.trading-tablet-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  container: tablet-content / inline-size;
+  overflow: auto;
+}
+
+.trading-tablet-content .tablet-dashboard-frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--paper);
+}
+
+.trading-tablet-content .tablet-dashboard-status p {
+  overflow-wrap: anywhere;
+}

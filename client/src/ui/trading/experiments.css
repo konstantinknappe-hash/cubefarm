@@ -1,0 +1,119 @@
+.experiment-panel { display:flex; flex:1; flex-direction:column; min-height:0; gap:.45rem; color:#e4edf9 }
+.experiment-body { overflow:auto; min-width:0; min-height:0; padding:.15rem .3rem .6rem 0; container-type:inline-size }
+.experiment-panel h2,.experiment-panel h3 { margin:.25rem 0 .45rem }
+.experiment-panel h2 { font-size:1.35rem }
+.experiment-panel h3 { font-size:.94rem }
+.experiment-panel p { margin:.4rem 0; overflow-wrap:anywhere }
+.experiment-kpis { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.45rem }
+.experiment-kpis>div { padding:.65rem; min-width:0; min-height:5.25rem; display:grid; align-content:start; gap:.45rem }
+.experiment-kpis span { color:#b6c4d9; font-size:.72rem }
+.experiment-kpis strong { color:var(--experiment-status,#f2f6fc); font-size:1.75rem; line-height:1; font-variant-numeric:tabular-nums }
+.experiment-link { border:0; background:none; color:#64e5de; padding:0; cursor:pointer; font:inherit }
+.experiment-panel .experiment-info { flex:0 0 24px; width:24px; height:24px; margin-inline-start:.12rem; vertical-align:middle }
+.experiment-panel .experiment-info svg { display:block; width:16px; height:16px }
+.experiment-panel .experiment-info:focus-visible { outline:2px solid currentColor; outline-offset:1px; border-radius:50% }
+.experiment-distribution { display:flex; height:.8rem; border-radius:1rem; overflow:hidden; background:#23344b }
+.experiment-distribution-total { font-size:.8rem }
+.experiment-distribution span { flex-basis:0; background:var(--experiment-status) }
+.experiment-legend { display:flex; flex-wrap:wrap; gap:.4rem .8rem; font-size:.73rem; margin:.4rem 0 }
+.experiment-legend span,.experiment-table td[data-state] { color:var(--experiment-status,#bfccdb) }
+.experiment-panel [data-state=queued] { --experiment-status:#a7b3c9 }
+.experiment-panel [data-state=running] { --experiment-status:#55d9e7 }
+.experiment-panel [data-state=done] { --experiment-status:#6bd3aa }
+.experiment-panel [data-state=pruned] { --experiment-status:#ecc171 }
+.experiment-panel [data-state=failed] { --experiment-status:#fb929d }
+.experiment-toolbar,.experiment-tabs,.experiment-pager,.experiment-detail-header { display:flex; flex-wrap:wrap; align-items:end; gap:.5rem; margin:.4rem 0 }
+.experiment-detail-header { justify-content:space-between; align-items:center }
+.experiment-toolbar label,.experiment-panel label { display:inline-grid; gap:.18rem; font-size:.74rem; margin-right:.25rem }
+.experiment-panel :is(input,select) { background:#152338; color:inherit; border:1px solid #486077; border-radius:.3rem; padding:.26rem; max-width:100% }
+.experiment-table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:.74rem; margin:.4rem 0 }
+.experiment-table :is(th,td) { text-align:left; vertical-align:top; padding:.54rem .35rem; border-bottom:1px solid #2a3c54; overflow-wrap:anywhere }
+.experiment-table thead th { background:#142036; color:#d5e0ee }
+.experiment-table thead .experiment-link { color:inherit }
+.experiment-table thead [aria-sort] .experiment-link { color:#64e5de }
+.experiment-table thead [aria-sort=ascending] .experiment-link::after { content:' ↑' }
+.experiment-table thead [aria-sort=descending] .experiment-link::after { content:' ↓' }
+.experiment-cycle-table :is(th,td):nth-child(5) { width:25% }
+.experiment-catalog-progress { display:grid; gap:.3rem; min-width:0; font-size:.72rem }
+.experiment-progress-values { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.12rem .45rem }
+.experiment-catalog-progress .experiment-distribution { height:.65rem }
+.experiment-progress-outcomes { display:flex; flex-wrap:wrap; gap:.14rem .5rem; line-height:1.35 }
+.experiment-progress-outcomes span { color:var(--experiment-status); overflow-wrap:normal }
+.experiment-table td { font-variant-numeric:tabular-nums }
+.experiment-table small { display:block }
+.experiment-table tr[data-selected=true] { background:#153242 }
+.experiment-table details[open] { min-width:0 }
+.experiment-table code,.experiment-card code { overflow-wrap:anywhere }
+.experiment-progress { display:inline-grid; gap:.2rem; white-space:nowrap; max-width:100%; font-size:.7rem }
+.experiment-panel progress { max-width:100%; width:5rem; height:.48rem; accent-color:#36d4cf }
+.experiment-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.55rem }
+.experiment-robustness { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem }
+.experiment-wide-card { grid-column:1/-1 }
+.experiment-robustness .experiment-card { margin:0 }
+.experiment-robustness .experiment-table { table-layout:auto }
+.experiment-robustness .experiment-table :is(th,td) { overflow-wrap:normal }
+@container (max-width:620px) { .experiment-robustness { grid-template-columns:minmax(0,1fr) } }
+@media (max-width:850px) { .experiment-robustness { grid-template-columns:minmax(0,1fr) } }
+.experiment-card { min-width:0; margin:.35rem 0; padding:.65rem }
+.experiment-panel button[aria-pressed=true] { border-color:#4fe1d9; color:#77eee6 }
+.experiment-panel [data-sign="1"] { color:#62e8a9 }
+.experiment-panel [data-sign="-1"] { color:#ff8995 }
+.experiment-bars>div,.experiment-fold { display:grid; grid-template-columns:minmax(5rem,10rem) minmax(0,1fr) 4.5rem; align-items:center; gap:.5rem; margin:.34rem 0 }
+.experiment-fold { grid-template-columns:1rem 1fr; }
+.experiment-fold small { grid-column:2 }
+.experiment-bar-track,.experiment-fold-track { position:relative; height:.48rem; background:#25364c }
+.experiment-bar-track::after { content:''; position:absolute; left:50%; top:-.15rem; height:.8rem; border-left:1px solid #c5d4e5 }
+.experiment-bar-track span,.experiment-fold-track span { position:absolute; height:100%; background:#4ad59e }
+.experiment-bar-track span[data-sign="-1"] { background:#f37886 }
+.experiment-fold-track span[data-phase=Test] { background:#53d9e8 }
+.experiment-fold-track span[data-phase=Embargo] { background:#dca95e }
+.experiment-scatter { display:block; width:100%; height:204px; background:#0f1b2c; border-radius:.5rem }
+.experiment-scatter path { fill:none; stroke:#64768a }
+.experiment-scatter text { fill:#c4d3e6; font:12px system-ui; pointer-events:none }
+.experiment-scatter .experiment-point-label { paint-order:stroke; stroke:#0f1b2c; stroke-width:3px }
+.experiment-scatter circle { fill:#a7b3c2; cursor:pointer; stroke:#18273e; stroke-width:2 }
+.experiment-scatter circle[data-sign="1"] { fill:#62e8a9 }
+.experiment-scatter circle[data-sign="-1"] { fill:#ff8995 }
+.experiment-scatter circle[data-selected=true] { stroke:#eefcff; stroke-width:2.5 }
+.experiment-scatter .experiment-axis-zero path { stroke:#cedbea; stroke-width:1.4 }
+.experiment-scatter circle:focus-visible { stroke:white; stroke-width:3 }
+.experiment-chart-context { margin-top:.45rem; color:#bbc9db; font-size:.78rem }
+.experiment-timeline { display:grid; gap:0; padding:0; margin:.4rem 0 .8rem; list-style:none }
+.experiment-timeline li { position:relative; display:grid; grid-template-columns:1.65rem minmax(0,1fr); gap:.7rem; padding:.45rem 0 }
+.experiment-timeline li:not(:last-child)::after { content:''; position:absolute; top:1.85rem; bottom:0; left:.8rem; border-left:1px solid #476477 }
+.experiment-event-icon { display:grid; place-items:center; width:1.65rem; height:1.65rem; background:#173342; color:#70e8de; border-radius:50% }
+.experiment-event-content { min-width:0; line-height:1.5 }
+.experiment-event-content time { display:block; color:#adbcd1; font-size:.75rem }
+.experiment-relationship { display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .65rem; padding:.5rem 0; border-top:1px solid #2a3c54 }
+.experiment-relationship small { color:#adbcd1 }
+.experiment-search { flex:1 1 12rem; min-width:0 }
+.experiment-search span { position:relative; display:block }
+.experiment-search input { width:100%; padding-left:1.8rem }
+.experiment-search svg { position:absolute; left:.42rem; top:50%; transform:translateY(-50%); width:1rem; fill:none; stroke:#a4b9cf; stroke-width:1.5; pointer-events:none }
+.experiment-cycle-title { font-size:1rem; font-weight:650 }
+.experiment-facts { margin:.45rem 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr)); gap:.45rem }
+.experiment-facts>div { min-width:0; padding:.52rem .6rem; border:1px solid #2e425a; border-radius:.45rem; background:#132136 }
+.experiment-facts dt { color:#bbc9db; font-size:.72rem }
+.experiment-facts dd { margin:.25rem 0 0; font-size:.85rem; overflow-wrap:anywhere }
+.experiment-facts-strong dd,.experiment-key-value,.experiment-cycle-progress>strong { font-size:1.4rem; font-weight:700; font-variant-numeric:tabular-nums }
+.experiment-cycle-progress .experiment-progress { width:100%; font-size:0 }
+.experiment-cycle-progress progress,.experiment-stability progress { display:block; width:100%; height:.75rem }
+.experiment-pill { display:inline-block; padding:.14rem .35rem; border:1px solid #425970; border-radius:.35rem; color:var(--experiment-status,#c3d0df); font-size:.75rem; line-height:1.2 }
+.experiment-pill[data-outcome=true] { --experiment-status:#6bd3aa }
+.experiment-pill[data-outcome=false] { --experiment-status:#fb929d }
+.experiment-job-details { padding:.2rem .25rem .55rem; background:#101a2b }
+.experiment-axis>div,.experiment-fold-axis { display:flex; justify-content:space-between; gap:.15rem; font-size:.67rem; color:#bac9dc }
+.experiment-fold-axis { margin-left:1.5rem }
+.experiment-fold-legend { display:flex; flex-wrap:wrap; gap:.4rem .8rem; font-size:.8rem; margin:.4rem 0 }
+.experiment-fold-legend>span::before { content:''; display:inline-block; width:.6rem; height:.6rem; margin-right:.25rem; border-radius:2px; background:#4ad59e }
+.experiment-fold-legend>span[data-phase=Test]::before { background:#53d9e8 }
+.experiment-fold-legend>span[data-phase=Embargo]::before { background:#dca95e }
+.experiment-bar-track .experiment-zero { width:2px!important; background:#becde0 }
+.experiment-stability { position:relative }
+.experiment-stability>span { position:absolute; top:-.15rem; height:1rem; border-left:2px solid #ffd389 }
+@media (max-width:900px) { .experiment-kpis { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media (max-width:650px) { .experiment-kpis { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media (max-height:620px) {
+  .experiment-panel:has(> .experiment-detail-body) { overflow:auto }
+  .experiment-detail-body { flex:none; overflow:visible }
+}

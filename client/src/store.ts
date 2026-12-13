@@ -24,7 +24,7 @@ import { emitReward } from './world/decor/rewards';
 
 export type Agent = Omit<AgentView, 'log'>;
 
-export type PhoneTab = 'chat' | 'hires' | 'company' | 'games';
+export type PhoneTab = 'chat' | 'hires' | 'company' | 'games' | 'tradingDashboard';
 
 export type Overlay =
   | { kind: 'terminal'; agentId: string }

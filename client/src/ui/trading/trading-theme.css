@@ -1,0 +1,37 @@
+.trading-tablet-overlay :is(.trading-theme, .trading-tablet-content) {
+  --trading-bg: #0a0e16;
+  --trading-surface: #111827;
+  --trading-raised: #172235;
+  --trading-border: #1f2a3d;
+  --trading-control-border: #5b6d87;
+  --trading-text: #f4f7fb;
+  --trading-muted: #aab8cd;
+  --trading-positive: #22e39a;
+  --trading-negative: #ff4d6d;
+  --trading-cyan: #38d6ff;
+  --trading-allocation-cash: #7892b3;
+  --trading-warning: #ffc04d;
+  color-scheme: dark;
+  color: var(--trading-text);
+  background: var(--trading-bg);
+}
+.trading-tablet-overlay .trading-theme .muted {
+  color: var(--trading-muted);
+}
+.trading-tablet-overlay .trading-theme :is(.btn, input, select) {
+  color: var(--trading-text);
+  background: var(--trading-raised);
+  border-color: var(--trading-control-border);
+  box-shadow: none;
+}
+.trading-tablet-overlay .trading-theme .btn:not(:disabled):hover {
+  border-color: var(--trading-cyan);
+  color: var(--trading-cyan);
+}
+.trading-tablet-overlay .trading-theme input::placeholder {
+  color: var(--trading-muted);
+}
+.trading-tablet-overlay .trading-theme :focus-visible {
+  outline: 2px solid var(--trading-cyan);
+  outline-offset: 2px;
+}

@@ -1,0 +1,596 @@
+.trading-tablet-overlay .trading-portfolio {
+  width: 100%;
+  max-width: 90rem;
+  min-width: 0;
+  align-self: center;
+  padding: clamp(10px, 1.5cqi, 20px);
+  overflow-wrap: anywhere;
+}
+.trading-tablet-overlay .trading-portfolio :is(h2, h3, h4, p) {
+  margin: 0;
+}
+.trading-tablet-overlay .portfolio-header,
+.trading-tablet-overlay .portfolio-monitor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+.trading-tablet-overlay .portfolio-header p {
+  margin-top: 4px;
+  font-size: 0.85rem;
+}
+.trading-tablet-overlay .portfolio-monitor-bar {
+  flex: none;
+  padding-block: 8px;
+}
+.trading-tablet-overlay .portfolio-notice {
+  padding: 8px 12px;
+  border-left: 4px solid var(--trading-warning);
+  background: var(--trading-surface);
+}
+.trading-tablet-overlay .portfolio-consistency {
+  margin-top: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--trading-border);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.trading-tablet-overlay .portfolio-consistency[data-status="reconciled"] {
+  border-color: var(--trading-positive);
+  background: var(--trading-surface);
+}
+.trading-tablet-overlay .portfolio-consistency[data-status="incomplete"] {
+  border-color: var(--trading-warning);
+  background: var(--trading-surface);
+}
+.trading-tablet-overlay .portfolio-consistency[data-status="discrepancy"] {
+  border-color: var(--trading-negative);
+  background: var(--trading-surface);
+}
+.trading-tablet-overlay .portfolio-consistency summary {
+  cursor: pointer;
+}
+.trading-tablet-overlay .portfolio-consistency summary strong {
+  margin-inline-start: 6px;
+}
+.trading-tablet-overlay .portfolio-consistency li + li {
+  margin-top: 6px;
+}
+.trading-tablet-overlay .trading-portfolio > p {
+  margin-top: 10px;
+}
+.trading-tablet-overlay :is(.portfolio-kpis, .portfolio-strategies) {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.trading-tablet-overlay .portfolio-kpis-primary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 12px;
+}
+@container tablet-content (max-width: 41rem) {
+  .trading-tablet-overlay .portfolio-kpis-primary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container tablet-content (max-width: 19rem) {
+  .trading-tablet-overlay .portfolio-kpis-primary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.trading-tablet-overlay .portfolio-kpis-secondary {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+@container tablet-content (34rem < width < 58rem) {
+  .trading-tablet-overlay .portfolio-kpis-secondary {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .trading-tablet-overlay .portfolio-kpis-secondary > .portfolio-card {
+    grid-column: span 3;
+  }
+  .trading-tablet-overlay .portfolio-kpis-secondary > .portfolio-card:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+}
+@container tablet-content (max-width: 34rem) {
+  .trading-tablet-overlay .portfolio-kpis-secondary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trading-tablet-overlay .portfolio-kpis-secondary > .portfolio-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@container tablet-content (max-width: 19rem) {
+  .trading-tablet-overlay .portfolio-kpis-secondary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.trading-tablet-overlay .portfolio-strategies {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+.trading-tablet-overlay .portfolio-card {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 2px solid var(--trading-border);
+  border-radius: 12px;
+  background: var(--trading-surface);
+}
+.trading-tablet-overlay .portfolio-kpis-primary .portfolio-card:first-child {
+  background: var(--trading-raised);
+}
+.trading-tablet-overlay .portfolio-kpis-primary .portfolio-card {
+  padding: 10px 12px;
+}
+.trading-tablet-overlay .portfolio-kpis-secondary .portfolio-card {
+  padding: 5px 8px;
+  border-width: 1px;
+}
+.trading-tablet-overlay .portfolio-kpis .portfolio-card span,
+.trading-tablet-overlay .portfolio-strategies dt {
+  color: var(--trading-muted);
+  font-size: 0.78rem;
+}
+.trading-tablet-overlay .portfolio-kpis strong {
+  display: block;
+  font-size: clamp(1.05rem, 3cqi, 1.65rem);
+  font-variant-numeric: tabular-nums;
+}
+.trading-tablet-overlay .portfolio-kpis-secondary strong {
+  font-size: 0.96rem;
+}
+.trading-tablet-overlay .portfolio-return {
+  display: block;
+  margin-top: 2px;
+  color: var(--trading-muted);
+  font-variant-numeric: tabular-nums;
+}
+.trading-tablet-overlay .trading-portfolio [data-tone="positive"] {
+  color: var(--trading-positive);
+}
+.trading-tablet-overlay .trading-portfolio [data-tone="negative"] {
+  color: var(--trading-negative);
+}
+.trading-tablet-overlay .portfolio-section {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 2px solid var(--trading-border);
+}
+.trading-tablet-overlay .portfolio-section > :is(p, .portfolio-table) {
+  margin-top: 8px;
+}
+.trading-tablet-overlay .portfolio-chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 8px;
+  margin: 8px 0 0;
+  align-items: stretch;
+}
+.trading-tablet-overlay .portfolio-chart-performance {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--trading-text);
+  font-size: 0.85rem;
+}
+.trading-tablet-overlay .portfolio-chart-performance small {
+  color: var(--trading-muted);
+}
+.trading-tablet-overlay .portfolio-plot {
+  position: relative;
+  height: clamp(130px, 23cqi, 220px);
+  border: 1px solid var(--trading-border);
+  border-radius: 8px;
+  background: var(--trading-bg);
+}
+.trading-tablet-overlay .portfolio-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.trading-tablet-overlay .portfolio-gridline {
+  stroke: var(--trading-border);
+  stroke-width: 1;
+}
+.trading-tablet-overlay .portfolio-observation {
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+.trading-tablet-overlay .portfolio-trace {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-opacity: 0.65;
+  stroke-linejoin: round;
+}
+.trading-tablet-overlay .portfolio-tooltip {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  max-width: calc(100% - 16px);
+  padding: 4px 7px;
+  border: 1px solid var(--trading-border);
+  border-radius: 7px;
+  background: var(--trading-surface);
+  color: var(--trading-text);
+  pointer-events: none;
+  font-size: 0.78rem;
+}
+.trading-tablet-overlay .portfolio-tooltip[data-left="true"] {
+  right: auto;
+  left: 8px;
+}
+.trading-tablet-overlay .portfolio-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: 0 1px;
+  text-align: end;
+}
+.trading-tablet-overlay :is(.portfolio-axis, .portfolio-dates) {
+  color: var(--trading-muted);
+  font-size: clamp(0.65rem, 1.6cqi, 0.75rem);
+  font-variant-numeric: tabular-nums;
+}
+.trading-tablet-overlay .portfolio-dates {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+}
+@container tablet-content (max-width: 500px) {
+  .trading-tablet-overlay .portfolio-dates span:nth-child(even) {
+    display: none;
+  }
+}
+.trading-tablet-overlay .portfolio-ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.trading-tablet-overlay .portfolio-ranges .btn[aria-pressed="true"] {
+  background: var(--trading-raised);
+  box-shadow: inset 0 0 0 1px var(--trading-border);
+}
+.trading-tablet-overlay .portfolio-chart figcaption {
+  grid-column: 1 / -1;
+  font-size: 0.78rem;
+  color: var(--trading-muted);
+}
+.trading-tablet-overlay .portfolio-table {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--trading-border);
+  border-radius: 8px;
+}
+.trading-tablet-overlay .portfolio-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  background: var(--trading-surface);
+}
+.trading-tablet-overlay .portfolio-table :is(th, td) {
+  padding: 6px 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+.trading-tablet-overlay .portfolio-positions table {
+  min-width: 46rem;
+  font-variant-numeric: tabular-nums;
+}
+.trading-tablet-overlay .portfolio-positions :is(th, td) {
+  padding: 6px;
+}
+.trading-tablet-overlay .portfolio-positions thead th,
+.trading-tablet-overlay .portfolio-positions tbody td:nth-child(2) {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.trading-tablet-overlay .portfolio-positions :is(th, td):nth-child(n + 4) {
+  text-align: end;
+}
+.trading-tablet-overlay .portfolio-table thead {
+  background: var(--trading-raised);
+}
+.trading-tablet-overlay .portfolio-table tbody tr + tr {
+  border-top: 1px solid var(--trading-raised);
+}
+.trading-tablet-overlay .portfolio-table tbody tr:nth-child(even) {
+  background: var(--trading-bg);
+}
+.trading-tablet-overlay :is(.portfolio-status, .portfolio-side) {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--trading-control-border);
+  border-radius: 6px;
+  background: var(--trading-raised);
+  font-weight: 600;
+}
+.trading-tablet-overlay .portfolio-status:is([data-status="filled"], [data-status="closed"]),
+.trading-tablet-overlay .portfolio-side:is([data-side="buy"], [data-side="cover"]) {
+  background: var(--trading-raised);
+}
+.trading-tablet-overlay .portfolio-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.trading-tablet-overlay .portfolio-side svg {
+  width: 0.9em;
+  height: 0.9em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trading-tablet-overlay .portfolio-status[data-status="partial"] {
+  background: var(--trading-surface);
+}
+.trading-tablet-overlay .portfolio-status[data-status="submitted"] {
+  background: var(--trading-surface);
+}
+.trading-tablet-overlay .portfolio-status[data-status="rejected"],
+.trading-tablet-overlay .portfolio-side:is([data-side="sell"], [data-side="short"]) {
+  background: var(--trading-surface);
+}
+.trading-tablet-overlay .portfolio-filters,
+.trading-tablet-overlay .portfolio-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.trading-tablet-overlay .portfolio-filters label {
+  display: grid;
+  gap: 3px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.trading-tablet-overlay .portfolio-filters input {
+  width: min(9rem, 42cqi);
+}
+.trading-tablet-overlay .portfolio-pages {
+  align-items: center;
+  font-size: 0.84rem;
+}
+.trading-tablet-overlay .portfolio-strategies dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin: 6px 0;
+}
+.trading-tablet-overlay .portfolio-strategies dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.trading-tablet-overlay .portfolio-strategy-pnl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-block: 8px;
+}
+.trading-tablet-overlay .portfolio-strategy-pnl span,
+.trading-tablet-overlay .portfolio-strategy-pnl strong {
+  display: block;
+}
+.trading-tablet-overlay .portfolio-strategy-pnl span,
+.trading-tablet-overlay .portfolio-win-rate,
+.trading-tablet-overlay .portfolio-strategies > article > p {
+  font-size: 0.8rem;
+}
+.trading-tablet-overlay .portfolio-win-rate {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.trading-tablet-overlay .portfolio-win-rate meter {
+  flex: 1;
+  width: 0;
+  min-width: 2rem;
+  height: 10px;
+}
+.trading-tablet-overlay .portfolio-win-rate meter::-webkit-meter-optimum-value {
+  background: var(--trading-cyan);
+}
+.trading-tablet-overlay .portfolio-win-rate meter::-moz-meter-bar {
+  background: var(--trading-cyan);
+}
+.trading-tablet-overlay .portfolio-kpis-primary .portfolio-card:first-child {
+  border-color: var(--trading-cyan);
+}
+.trading-tablet-overlay .portfolio-chart {
+  color: var(--trading-cyan);
+}
+.trading-tablet-overlay .portfolio-observation[data-active="true"] {
+  stroke: var(--trading-cyan);
+}
+.trading-tablet-overlay .portfolio-ranges .btn[aria-pressed="true"] {
+  color: var(--trading-cyan);
+  border-color: var(--trading-cyan);
+}
+.trading-tablet-overlay .portfolio-consistency[data-status="reconciled"] summary strong,
+.trading-tablet-overlay .portfolio-status:is([data-status="filled"], [data-status="closed"]),
+.trading-tablet-overlay .portfolio-side:is([data-side="buy"], [data-side="cover"]) {
+  color: var(--trading-positive);
+}
+.trading-tablet-overlay .portfolio-consistency[data-status="incomplete"] summary strong,
+.trading-tablet-overlay .portfolio-status[data-status="partial"] {
+  color: var(--trading-warning);
+}
+.trading-tablet-overlay .portfolio-consistency[data-status="discrepancy"] summary strong,
+.trading-tablet-overlay .portfolio-status[data-status="rejected"],
+.trading-tablet-overlay .portfolio-side:is([data-side="sell"], [data-side="short"]) {
+  color: var(--trading-negative);
+}
+.trading-tablet-overlay .portfolio-status[data-status="submitted"] {
+  color: var(--trading-cyan);
+}
+.trading-tablet-overlay .portfolio-section > summary {
+  cursor: pointer;
+}
+.trading-tablet-overlay .portfolio-exposure-ratio {
+  color: var(--trading-muted);
+}
+.trading-tablet-overlay .portfolio-visualizations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+.trading-tablet-overlay .portfolio-visualization {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(10px, 1.3cqi, 16px);
+  border: 1px solid var(--trading-border);
+  border-radius: 12px;
+  background: var(--trading-surface);
+}
+@container tablet-content (min-width: 52rem) {
+  .trading-tablet-overlay .portfolio-visualizations {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .trading-tablet-overlay .portfolio-visualization .portfolio-donut {
+    width: min(100%, 12rem);
+  }
+}
+.trading-tablet-overlay .portfolio-donut {
+  position: relative;
+  margin: 4px auto 0;
+  width: min(100%, 10rem);
+}
+.trading-tablet-overlay .portfolio-donut svg {
+  display: block;
+  width: 100%;
+}
+.trading-tablet-overlay :is(.portfolio-donut-track, .portfolio-donut-slice) {
+  fill: none;
+  stroke-width: 12;
+}
+.trading-tablet-overlay .portfolio-donut-track {
+  stroke: var(--trading-border);
+}
+.trading-tablet-overlay .portfolio-donut-center {
+  position: absolute;
+  inset: 20%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.trading-tablet-overlay .portfolio-donut-center small {
+  color: var(--trading-muted);
+}
+.trading-tablet-overlay .portfolio-allocation-detail {
+  min-height: 1.2em;
+  color: var(--trading-cyan);
+  font-size: .82rem;
+  text-align: center;
+}
+.trading-tablet-overlay .portfolio-allocation-legend {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trading-tablet-overlay .portfolio-allocation-legend button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: var(--trading-text);
+  font: inherit;
+  font-size: .78rem;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.trading-tablet-overlay .portfolio-allocation-legend button[aria-pressed="true"] {
+  border-color: var(--trading-cyan);
+}
+.trading-tablet-overlay .portfolio-allocation-legend i {
+  width: .65rem;
+  height: .65rem;
+  border-radius: 50%;
+}
+.trading-tablet-overlay .portfolio-pnl-bridge {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.trading-tablet-overlay .portfolio-pnl-bridge div {
+  background: var(--trading-raised);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.trading-tablet-overlay .portfolio-pnl-bridge dd {
+  margin-inline-start: 0;
+  font-weight: 700;
+}
+.trading-tablet-overlay .portfolio-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.trading-tablet-overlay .portfolio-kpi-label span {
+  overflow-wrap: normal;
+}
+.trading-tablet-overlay .portfolio-info {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--trading-cyan);
+  cursor: pointer;
+}
+.trading-tablet-overlay .portfolio-info:is(:hover, [aria-expanded="true"]) {
+  background: var(--trading-raised);
+}
+.trading-tablet-overlay .portfolio-info svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.5;
+}
+.trading-tablet-overlay .portfolio-total-details {
+  margin-top: 8px;
+  font-size: .85rem;
+}
+.trading-tablet-overlay :is(.portfolio-total-details, .portfolio-consistency) p + p {
+  margin-top: 4px;
+}
+.trading-tablet-overlay .portfolio-strategies > article {
+  container: trading-strategy / inline-size;
+  padding: 12px;
+}
+.trading-tablet-overlay .portfolio-strategies dt {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+@container trading-strategy (min-width: 32rem) {
+  .trading-tablet-overlay .portfolio-strategies dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container trading-strategy (max-width: 16rem) {
+  .trading-tablet-overlay .portfolio-strategies dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

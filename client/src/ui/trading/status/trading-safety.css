@@ -1,0 +1,59 @@
+.trading-tablet-overlay .trading-safety { display: grid; min-width: 0; gap: 9px; container-type: inline-size; }
+.trading-tablet-overlay .trading-safety .ts-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.trading-tablet-overlay .trading-safety .status-value { font-size: clamp(1.25rem, 2.5vw, 1.51rem); }
+.trading-tablet-overlay .trading-safety .ts-kpis .status-value { overflow-wrap: anywhere; }
+.trading-tablet-overlay .trading-safety .status-card { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.trading-tablet-overlay .trading-safety .status-card-label { align-items: flex-start; min-height: 2.6em; }
+.trading-tablet-overlay .trading-safety .ts-groups { display: grid; gap: 7px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.trading-tablet-overlay .trading-safety .ts-operation { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.trading-tablet-overlay .trading-safety .ts-group,
+.trading-tablet-overlay .trading-safety .ts-kill,
+.trading-tablet-overlay .trading-safety .ts-broker-result {
+  min-width: 0; background: #192636; border: 1px solid #293849; border-radius: 6px; padding: 7px 9px;
+}
+.trading-tablet-overlay .trading-safety .ts-group h4 { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: .85rem; }
+.trading-tablet-overlay .trading-safety .ts-group :is(dl, p, details) { margin-top: 4px; margin-bottom: 0; }
+.trading-tablet-overlay .trading-safety dt { color: #b6c3d2; font-size: .76rem; margin-top: 4px; }
+.trading-tablet-overlay .trading-safety dd { margin: 0; font-size: .82rem; overflow-wrap: break-word; }
+.trading-tablet-overlay .trading-safety .ts-result { font-size: 1.18rem; font-weight: 720; line-height: 1.2; }
+.trading-tablet-overlay .trading-safety summary { cursor: pointer; color: #91e2ef; font-size: .78rem; }
+.trading-tablet-overlay .trading-safety .ts-kill[data-restriction="true"] { border-inline-start: 3px solid #ffabae; }
+.trading-tablet-overlay .trading-safety .ts-kill > header { display: flex; justify-content: space-between; align-items: center; }
+.trading-tablet-overlay .trading-safety .ts-kill h4 { font-size: 1.08rem; line-height: 1.2; }
+.trading-tablet-overlay .trading-safety .ts-kill .ts-result { font-size: 1.4rem; }
+.trading-tablet-overlay .trading-safety :is(.ts-kill-facts, .ts-detail-fields) { display: grid; gap: 5px 12px; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); margin: 5px 0; }
+.trading-tablet-overlay .trading-safety .ts-kill-facts { margin-top: 7px; padding-top: 3px; border-top: 1px solid #293849; }
+.trading-tablet-overlay .trading-safety .ts-kill .status-alert { margin: 0; }
+.trading-tablet-overlay .trading-safety .ts-rule-filters { display: flex; flex-wrap: wrap; gap: 5px; margin-block: 7px; }
+.trading-tablet-overlay .trading-safety .ts-rule-filters button[aria-pressed="true"] { color: #c8f7ff; border-color: #3eaabc; background: #193645; }
+.trading-tablet-overlay .trading-safety .ts-broker-result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px 12px; margin-bottom: 7px; }
+.trading-tablet-overlay .trading-safety .ts-broker-result > p { grid-column: 1 / -1; }
+.trading-tablet-overlay .trading-safety .ts-broker-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.trading-tablet-overlay .trading-safety .ts-broker-groups > :last-child { grid-column: 2; grid-row: 1 / span 2; }
+.trading-tablet-overlay .trading-safety .ts-subheading, .trading-tablet-overlay .trading-safety .ts-observer { margin-top: 7px; }
+.trading-tablet-overlay .trading-safety .ts-order-summary { margin-bottom: 7px; }
+.trading-tablet-overlay .trading-safety {
+  --ts-age-within: #65bdcd;
+  --ts-age-exceeded: #e6ba71;
+  --ts-age-marker: #eef4fa;
+}
+.trading-tablet-overlay .trading-safety .ts-age-legend { display: flex; flex-wrap: wrap; gap: 3px 12px; list-style: none; padding: 0; margin: 5px 0; }
+.trading-tablet-overlay .trading-safety .ts-age-legend li { display: flex; align-items: center; gap: 5px; }
+.trading-tablet-overlay .trading-safety .ts-age-legend span { width: 13px; height: 5px; border-radius: 2px; background: var(--ts-age-within); }
+.trading-tablet-overlay .trading-safety .ts-age-legend li:nth-child(2) span { background: var(--ts-age-exceeded); }
+.trading-tablet-overlay .trading-safety .ts-age-legend li:last-child span { width: 2px; height: 9px; background: var(--ts-age-marker); }
+.trading-tablet-overlay .trading-safety .ts-order-age { display: grid; gap: 4px; min-width: min(155px, 100%); }
+.trading-tablet-overlay .trading-safety .ts-age-bar { position: relative; display: block; min-width: 75px; background: #111925; border-radius: 3px; height: 7px; }
+.trading-tablet-overlay .trading-safety .ts-age-bar > span { display: block; height: 100%; background: var(--ts-age-within); border-radius: 3px; }
+.trading-tablet-overlay .trading-safety .ts-order-age[data-exceeded="true"] .ts-age-bar > span { background: var(--ts-age-exceeded); }
+.trading-tablet-overlay .trading-safety .ts-age-bar > i { position: absolute; top: -1px; bottom: -1px; width: 2px; background: var(--ts-age-marker); }
+@container (max-width: 700px) {
+  .trading-tablet-overlay .trading-safety .ts-operation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 600px) {
+  .trading-tablet-overlay .trading-safety .ts-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 400px) {
+  .trading-tablet-overlay .trading-safety :is(.ts-operation, .ts-broker-groups, .ts-broker-result) { grid-template-columns: minmax(0, 1fr); }
+  .trading-tablet-overlay .trading-safety .ts-broker-groups > :last-child { grid-area: auto; }
+}

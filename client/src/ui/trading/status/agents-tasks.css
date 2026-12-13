@@ -1,0 +1,75 @@
+/* Agents & Tasks layout and chart styling. */
+.trading-tablet-overlay .agents-status { display: grid; gap: 10px; min-width: 0; container-type: inline-size; }
+.trading-tablet-overlay .agents-status :is(p, dl) { margin: 4px 0; }
+.trading-tablet-overlay .agents-status button:focus-visible,
+.trading-tablet-overlay .agents-status summary:focus-visible { outline: 2px solid #91dfe9; outline-offset: 2px; }
+.trading-tablet-overlay .agents-kpis .status-card { position: relative; min-height: 100px; padding: 9px 11px; }
+.trading-tablet-overlay .agents-kpis .agents-value { font-size: clamp(1.25rem, 3.2cqi, 1.8rem); padding-right: 20px; }
+.trading-tablet-overlay .agents-value { font-weight: 720; line-height: 1.18; overflow-wrap: anywhere; }
+.trading-tablet-overlay .agents-kpi-link { position: absolute; inset: 0; padding: 0; border-radius: inherit; }
+.trading-tablet-overlay .agents-kpi-link > span { position: absolute; right: 9px; bottom: 8px; }
+.trading-tablet-overlay .agents-kpis .strategy-info { position: relative; z-index: 1; }
+.trading-tablet-overlay .agents-kpis .status-meta { padding-right: 20px; }
+.trading-tablet-overlay .agents-kpi-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-inline: 2px; }
+.trading-tablet-overlay .agents-evidence summary { cursor: pointer; color: #b6c3d2; }
+.trading-tablet-overlay .agents-evidence div { color: #d7e3ed; }
+.trading-tablet-overlay .agents-three,
+.trading-tablet-overlay .agents-detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.trading-tablet-overlay .agents-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.trading-tablet-overlay .agents-group { min-width: 0; background: #192636; padding: 8px 10px; border-radius: 6px; border: 1px solid #2a394b; font-size: .82rem; }
+.trading-tablet-overlay .agents-group h4 { display: flex; align-items: center; gap: 5px; font-size: .91rem; margin: 0 0 5px; }
+.trading-tablet-overlay .agents-group > .agents-value { display: block; font-size: 1.3rem; margin-bottom: 4px; }
+.trading-tablet-overlay .agents-group .agents-evidence { margin-top: 4px; }
+.trading-tablet-overlay .agents-roles { list-style: none; padding: 0; margin: 5px 0 0; gap: 16px; }
+.trading-tablet-overlay .agents-roles > li { position: relative; display: grid; grid-template-rows: auto 1fr auto auto; }
+.trading-tablet-overlay .agents-roles .agents-role-link { display: inline-flex; align-items: center; gap: 5px; }
+.trading-tablet-overlay .agents-role-icon { width: 15px; height: 15px; flex: none; }
+.trading-tablet-overlay .agents-roles .status-link[aria-pressed="true"] { color: #c8f7ff; text-decoration: underline; }
+.trading-tablet-overlay .agents-roles > li + li::before { content: "→"; position: absolute; left: -15px; top: 10px; color: #86c1d0; }
+.trading-tablet-overlay .agents-role-counts { display: grid; row-gap: 3px; }
+.trading-tablet-overlay .agents-role-counts div { display: flex; justify-content: space-between; gap: 6px; }
+.trading-tablet-overlay .agents-role-counts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.trading-tablet-overlay .agents-role-counts .agents-role-zero { color: #b6c3d2; }
+.trading-tablet-overlay .agents-timestamp-kind { font-size: .73rem; color: #b6c3d2; white-space: nowrap; }
+.trading-tablet-overlay .agents-buttons { display: flex; flex-wrap: wrap; gap: 5px; }
+.trading-tablet-overlay .agents-buttons button[aria-pressed="true"] { color: #c8f7ff; border-color: #3eaabc; background: #193645; }
+.trading-tablet-overlay .agents-buttons strong { margin-left: 3px; }
+.trading-tablet-overlay .agents-window-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.trading-tablet-overlay .agents-outcome-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.trading-tablet-overlay .agents-outcome-summary > div { background: #192636; padding: 5px 8px; border-radius: 5px; }
+.trading-tablet-overlay .agents-outcome-summary dt { font-size: .76rem; color: #c3cfda; }
+.trading-tablet-overlay .agents-outcome-summary dd { font-weight: 700; font-size: 1.31rem; margin: 0; overflow-wrap: anywhere; }
+.trading-tablet-overlay .agents-outcome-summary dd[data-unavailable="true"] { font-size: 1.05rem; }
+.trading-tablet-overlay .agents-plot { --agents-chart-height: 135px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px; margin-top: 8px; }
+.trading-tablet-overlay .agents-ticks, .trading-tablet-overlay .agents-grid-lines { height: var(--agents-chart-height); display: flex; flex-direction: column; justify-content: space-between; }
+.trading-tablet-overlay .agents-ticks { font-size: .72rem; color: #b6c3d2; text-align: right; line-height: 0; }
+.trading-tablet-overlay .agents-plot-area { position: relative; min-width: 0; }
+.trading-tablet-overlay .agents-grid-lines { position: absolute; inset: 0 0 auto; pointer-events: none; background: #182434; }
+.trading-tablet-overlay .agents-grid-lines span { border-top: 1px solid #33475b; }
+.trading-tablet-overlay .agents-grid-lines span:last-child { border-color: #72889d; }
+.trading-tablet-overlay .agents-buckets { display: grid; position: relative; }
+.trading-tablet-overlay .agents-bucket { display: grid; grid-template-rows: var(--agents-chart-height) auto; min-width: 0; }
+.trading-tablet-overlay .agents-bars { display: flex; align-items: flex-end; justify-content: center; gap: 2px; border: 0; background: transparent; padding: 0 1px; min-width: 0; color: #b6c3d2; cursor: pointer; }
+.trading-tablet-overlay .agents-bars:is(:hover, [aria-pressed="true"]) { box-shadow: inset 0 0 0 1px #8cdbe7; }
+.trading-tablet-overlay .agents-bars.status-bars-missing { align-items: center; background: repeating-linear-gradient(135deg, #182434 0 4px, #29394b 4px 6px); }
+.trading-tablet-overlay .agents-bars .status-bar[data-zero="true"] { min-height: 0; }
+.trading-tablet-overlay .agents-tick-label { color: #b6c3d2; text-align: center; white-space: nowrap; font-size: .72rem; margin-top: 3px; }
+.trading-tablet-overlay .agents-x-label { text-align: center; }
+.trading-tablet-overlay .agents-interval { display: grid; min-height: 37px; align-content: center; background: #192636; border-left: 2px solid #3eaabc; border-radius: 3px; margin-bottom: 5px; padding: 3px 7px; }
+.trading-tablet-overlay .agents-detail-lead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 8px; }
+.trading-tablet-overlay .agents-timepoints { margin: 3px 0; padding-left: 16px; }
+.trading-tablet-overlay .agents-timepoints li { padding-block: 2px; }
+.trading-tablet-overlay .agents-timepoints li > :first-child { color: #b6c3d2; margin-right: 5px; }
+
+@container (max-width: 720px) {
+  .trading-tablet-overlay .agents-tick-label[data-major="false"] { visibility: hidden; }
+}
+@container (max-width: 590px) {
+  .trading-tablet-overlay .agents-three { grid-template-columns: 1fr; }
+  .trading-tablet-overlay .agents-roles { gap: 8px; }
+  .trading-tablet-overlay .agents-roles > li + li::before { content: none; }
+}
+@container (max-width: 470px) {
+  .trading-tablet-overlay :is(.agents-detail-grid, .agents-outcome-summary) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trading-tablet-overlay .agents-tick-label { font-size: .65rem; }
+}

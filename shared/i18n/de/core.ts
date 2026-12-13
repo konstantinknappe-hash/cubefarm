@@ -1,6 +1,8 @@
 import type { core as English } from '../en/core.ts';
 import type { TranslationOf } from '../types.ts';
 export const core = {
+  'tablet.navigation.title': 'Handelsdashboard',
+  'tablet.navigation.loading': 'Handelsdashboard wird geladen…',
   'core.confirm.cancel': 'Abbrechen',
   'core.confirm.ok': 'OK',
   'core.confirm.enter': 'Eingabe',

@@ -19,6 +19,7 @@ import { serviceWorkerSource, swVersion } from './pwa.ts';
 import { screenStatus } from './screenReply.ts';
 import { parseSendBackNote } from './sendBack.ts';
 import { PresenceHub } from './presence.ts';
+import { tabletRoutes } from './tabletRoutes.ts';
 import { HttpError, Swarm } from './swarm.ts';
 import { AnalystRunCache, AnalystRunInputError, MAX_ANALYST_SESSIONS, parseAnalystRunRequest } from './analystRunBridge.ts';
 
@@ -56,6 +57,7 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const repoId = (req: Request) => decodeURIComponent(String(req.params.repo));
 
 app.get('/api/state', route(() => swarm.snapshot()));
+app.use(tabletRoutes(DEMO, process.env.SWARM_TABLET_DASHBOARD_URL));
 
 // MoneyPrint sends one queued analysis job at a time. The selected CubeFarm agent runs it in
 // an isolated temporary directory and remains visible in the office for the duration.
