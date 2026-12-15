@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import {
   scenarios, statusErrors, statusSnapshot, systemStatusPath, type StatusScenario, type StatusSnapshot,
 } from '../../../../../shared/tabletSystemStatus';
@@ -39,6 +39,7 @@ export function SystemStatus({ technical }: { technical: ReactNode }) {
   const [saved, setSaved] = useState<Partial<Record<StatusView, StatusTarget>>>({});
   const scroller = useRef<HTMLDivElement>(null);
   const positions = useRef<Partial<Record<StatusView, number>>>({});
+  const pendingScroll = useRef<{ restore: boolean } | null>(null);
   const data = request.data?.scenario === scenario ? request.data : null;
 
   useEffect(() => {
@@ -83,19 +84,25 @@ export function SystemStatus({ technical }: { technical: ReactNode }) {
   const navigate = (next: StatusTarget, restore = false) => {
     if (scroller.current && next.view !== target.view) positions.current[target.view] = scroller.current.scrollTop;
     setSaved((previous) => ({ ...previous, [next.view]: { ...next, investigation: undefined } }));
+    pendingScroll.current = { restore };
     setTarget({ ...next });
-    requestAnimationFrame(() => {
-      const current = scroller.current;
-      if (!current) return;
-      if (restore || !next.section) {
-        current.scrollTop = positions.current[next.view] ?? 0;
-        return;
-      }
-      const section = current.querySelector<HTMLElement>(`#status-${next.section}`);
-      const destination = next.record && section?.querySelector<HTMLElement>('.status-detail') || section;
-      destination?.scrollIntoView({ block: 'nearest' });
-    });
   };
+  useLayoutEffect(() => {
+    const current = scroller.current;
+    if (!current || !pendingScroll.current) return;
+    const { restore } = pendingScroll.current;
+    pendingScroll.current = null;
+    if (restore || !target.section) {
+      current.scrollTop = positions.current[target.view] ?? 0;
+      return;
+    }
+    const section = current.querySelector<HTMLElement>(`.status-view:not([hidden]) #status-${target.section}`);
+    const destination = target.record && section?.querySelector<HTMLElement>('.status-detail') || section;
+    if (destination) {
+      const inset = parseFloat(getComputedStyle(current).paddingTop);
+      current.scrollTop += destination.getBoundingClientRect().top - current.getBoundingClientRect().top - inset;
+    }
+  }, [target]);
   const overview = target.view === 'overview';
   const sourceAge = request.validated && data ? secondsBetween(data.asOf, request.validated) : null;
   const sourceAgeWarning = sourceAge === null && request.validated && data

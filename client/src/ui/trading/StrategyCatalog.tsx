@@ -1,3 +1,4 @@
+import { dashboardScrollOwner } from './dashboardScroll';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   activationStates, resultModes, strategyCategories, strategyMetrics, strategyPeriods,
@@ -113,8 +114,15 @@ export function AnchoredStrategyInfo({ button, close, id, label, children, toolt
     const popup = panel.current;
     if (!button || !popup) return;
     const tablet = button.closest('.phone-screen');
-    const scroller = button.closest(tooltip ? '.insight-scroll' : '.strategy-scroll, .experiment-body');
+    const scroller = dashboardScrollOwner(button.closest<HTMLElement>('.insight-scroll, .strategy-scroll, .experiment-body'));
     if (!tablet) return;
+    if (scroller && !tooltip) {
+      const visible = scroller.getBoundingClientRect();
+      const anchor = button.getBoundingClientRect();
+      if (anchor.top < visible.top || anchor.bottom > visible.bottom) {
+        button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    }
     popup.showPopover();
     const place = () => {
       const bounds = tablet.getBoundingClientRect();
@@ -718,7 +726,7 @@ export function StrategyCatalog({ onDecision, onExperiment, target }: { onDecisi
   }
   function open(id: string) {
     if (!selected) {
-      scroll.current = overview.current?.scrollTop ?? 0;
+      scroll.current = dashboardScrollOwner(overview.current)?.scrollTop ?? 0;
       setDetailMode(query.mode);
     }
     setSelected(id);
@@ -727,7 +735,7 @@ export function StrategyCatalog({ onDecision, onExperiment, target }: { onDecisi
   function back() {
     setSelected(undefined);
     requestAnimationFrame(() => {
-      if (overview.current) overview.current.scrollTop = scroll.current;
+      dashboardScrollOwner(overview.current)?.scrollTo(0, scroll.current);
       overview.current?.focus({ preventScroll: true });
     });
   }

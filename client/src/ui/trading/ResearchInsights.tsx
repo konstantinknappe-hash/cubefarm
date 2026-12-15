@@ -4,6 +4,7 @@ import {
   type InsightDetail, type InsightListQuery, type InsightReference, type InsightRow, type InsightsResponse,
 } from '../../../../shared/tabletInsights';
 import { useTabletLocale } from '../tabletLocale';
+import { dashboardScrollOwner } from './dashboardScroll';
 import { AnchoredStrategyInfo, InfoButton } from './StrategyCatalog';
 import './research-insights.css';
 
@@ -416,23 +417,23 @@ export function ResearchInsights({ active, openTarget }: { active: boolean; open
   useEffect(() => { setActiveHint(undefined); }, [active, view, current]);
   useEffect(() => {
     if (active && detail && externalScroll.current !== undefined) {
-      scroll.current?.scrollTo(0, externalScroll.current);
+      dashboardScrollOwner(scroll.current)?.scrollTo(0, externalScroll.current);
       externalScroll.current = undefined;
     }
     if (pendingScroll.current !== undefined && (!current || detail)) {
-      scroll.current?.scrollTo(0, pendingScroll.current);
+      dashboardScrollOwner(scroll.current)?.scrollTo(0, pendingScroll.current);
       pendingScroll.current = undefined;
     }
   }, [active, current, detail]);
   const open = (id: string) => {
-    scrollTrail.current.push(scroll.current?.scrollTop ?? 0);
+    scrollTrail.current.push(dashboardScrollOwner(scroll.current)?.scrollTop ?? 0);
     pendingScroll.current = 0;
     setTrail((previous) => [...previous, id]);
   };
   const follow = (link: InsightReference) => {
     if (!link.id) return;
     if (link.target === 'strategy' || link.target === 'experiment' || link.target === 'decision') {
-      externalScroll.current = scroll.current?.scrollTop ?? 0;
+      externalScroll.current = dashboardScrollOwner(scroll.current)?.scrollTop ?? 0;
       openTarget({ target: link.target, id: link.id });
     } else open(link.id);
   };
@@ -443,7 +444,7 @@ export function ResearchInsights({ active, openTarget }: { active: boolean; open
   return <HintOwner.Provider value={{ activeHint, setActiveHint }}><div className="insight-pane">
     <nav className="insight-tabs insight-primary" aria-label={word('Research views')}>
       {views.map((item) => <button key={item} className="btn btn-small" aria-pressed={view === item} onClick={() => {
-        setView(item); setTrail([]); scrollTrail.current = []; scroll.current?.scrollTo(0, 0);
+        setView(item); setTrail([]); scrollTrail.current = []; dashboardScrollOwner(scroll.current)?.scrollTo(0, 0);
       }}>{word(item)}</button>)}
     </nav>
     <div ref={scroll} className="insight-scroll">

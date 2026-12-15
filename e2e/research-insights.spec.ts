@@ -58,6 +58,7 @@ test('Research direction, reports and linked Strategy and Experiment in the actu
   const icons = panel.locator('.insight-info');
   await expect(icons).toHaveCount(4);
   for (const [index, icon] of (await icons.all()).entries()) {
+    await icon.scrollIntoViewIfNeeded();
     const position = await icon.boundingBox();
     expect(position?.width).toBe(24);
     expect(position?.height).toBe(24);

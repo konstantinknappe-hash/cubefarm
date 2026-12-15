@@ -48,7 +48,12 @@ function OutcomeChart({ series, mismatch }: { series: StatusHistory; mismatch: b
           {series.buckets.map((bucket, index) => <div className="agents-bucket" key={bucket.from}>
             <button type="button" aria-label={description(bucket).join(' · ')} aria-pressed={bucket === active}
               className={'agents-bars' + (bucket.counts ? '' : ' status-bars-missing')}
-              onFocus={() => setSelected(bucket)} onMouseEnter={() => setSelected(bucket)} onClick={() => setSelected(bucket)}>
+              onFocus={() => setSelected(bucket)}
+              onMouseEnter={(event) => {
+                // Scroll can move another bar under the pointer while keyboard focus stays put.
+                if (!event.currentTarget.closest('.agents-buckets')?.contains(document.activeElement)) setSelected(bucket);
+              }}
+              onClick={() => setSelected(bucket)}>
               {bucket.counts?.map((value, i) => <span aria-hidden="true" key={outcomes[i]} className={'status-bar status-series-' + i}
                 style={{ height: value / maximum * 100 + '%' }} data-zero={value === 0} />)}
               {!bucket.counts && <span aria-hidden="true">—</span>}

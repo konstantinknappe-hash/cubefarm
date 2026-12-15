@@ -4,6 +4,7 @@ import {
   type ExperimentQuery, type ExperimentResponse,
 } from '../../../../shared/tabletExperiments';
 import { useTabletLocale } from '../tabletLocale';
+import { dashboardScrollOwner } from './dashboardScroll';
 import { AnchoredStrategyInfo, InfoButton } from './StrategyCatalog';
 import './experiments.css';
 
@@ -480,7 +481,7 @@ function CycleDetails({ reply, back, onStrategy, returnLabel }: {
       <span className="research-badge">{word('Synthetic data · read only')}</span></header>
     <nav className="experiment-tabs" aria-label={word('Research cycle')}>{tabs.map((key) =>
       <button className="btn btn-small" key={key} aria-pressed={tab === key}
-        onClick={() => { setTab(key); body.current?.scrollTo(0, 0); }}>{word(key)}</button>)}</nav>
+        onClick={() => { setTab(key); dashboardScrollOwner(body.current)?.scrollTo(0, 0); }}>{word(key)}</button>)}</nav>
     <div ref={body} className="experiment-body experiment-detail-body">
       {tab === 'Overview' && <>
         <Facts prominent entries={[
@@ -502,7 +503,7 @@ function CycleDetails({ reply, back, onStrategy, returnLabel }: {
         <Card title={word('Evaluation basis')}>{cycle.context ? <ContextLine context={cycle.context} /> : word('Unavailable')}</Card>
       </>}
       {tab === 'Backtests' && <Jobs id={cycle.id} candidates={cycle.candidates} onStrategy={onStrategy}
-        openCandidate={(id) => { setSelected(id); setTab('Candidates & Results'); body.current?.scrollTo(0, 0); }} />}
+        openCandidate={(id) => { setSelected(id); setTab('Candidates & Results'); dashboardScrollOwner(body.current)?.scrollTo(0, 0); }} />}
       {tab === 'Candidates & Results' && <>
         <Compare reply={reply} selected={selected} select={setSelected} />
         {candidate && <Card title={`${word('Candidate reference')} ${candidate.label}`}>
@@ -568,7 +569,7 @@ export function ExperimentCatalog({ target, onStrategy, onReturn }: {
     }, 250);
     return () => clearTimeout(timer);
   }, [search, query.search]);
-  useEffect(() => { if (!selected && listRef.current) listRef.current.scrollTop = scroll.current; }, [selected]);
+  useEffect(() => { if (!selected) dashboardScrollOwner(listRef.current)?.scrollTo(0, scroll.current); }, [selected]);
   const update = (patch: Partial<ExperimentQuery>) => { setQuery({ ...query, ...patch }); setCursors(['']); };
   const activeFilters = [query.family, query.state, query.pause, query.report, query.validation].filter(Boolean).length;
   const back = () => {
@@ -621,7 +622,7 @@ export function ExperimentCatalog({ target, onStrategy, onReturn }: {
             </th>;
           })}
         </tr></thead><tbody>{page.items.map((row) => <tr key={row.id}>
-          <th scope="row"><button className="experiment-link" onClick={() => { scroll.current = listRef.current?.scrollTop ?? 0; setCycle(row.id); }}>{row.label}</button>
+          <th scope="row"><button className="experiment-link" onClick={() => { scroll.current = dashboardScrollOwner(listRef.current)?.scrollTop ?? 0; setCycle(row.id); }}>{row.label}</button>
             {row.title && <small>{prose(row.title)}</small>}</th>
           <td><time dateTime={row.created}>{stamp(row.created)}</time></td><td>{row.families.map(family).join(' · ')}</td><td>{number(row.total)}</td>
           <td><CatalogProgress row={row} /></td>

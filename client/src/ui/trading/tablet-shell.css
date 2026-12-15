@@ -74,3 +74,38 @@
 .trading-tablet-content .tablet-dashboard-status p {
   overflow-wrap: anywhere;
 }
+
+@media (max-height: 36rem) {
+  .trading-tablet-overlay .phone {
+    height: min(94dvh, calc(94dvh / var(--ui-scale, 1)));
+    padding-block: 4px;
+  }
+
+  .trading-tablet-overlay .trading-tablet-header { padding-block: 4px; }
+  .trading-tablet-overlay .trading-tablet-nav { padding-block-end: 4px; }
+  .trading-tablet-overlay .phone-tabs { padding-block: 3px 1px; }
+  .trading-tablet-overlay .phone-tabs .phone-tab {
+    flex: 1 1 auto;
+    flex-direction: row;
+    justify-content: center;
+    padding-block: 4px;
+    overflow-wrap: anywhere;
+  }
+  .trading-tablet-overlay .phone-tabs .phone-tab-icon { font-size: 1rem; }
+  .trading-tablet-overlay .phone-hint { padding-top: 1px; }
+
+  /* Let the section heading and filters scroll with the tables when height is scarce. */
+  .trading-tablet-overlay .trading-tablet-content > .strategy-page {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  .trading-tablet-overlay .strategy-page :is(.strategy-view, .strategy-scroll, .experiment-panel, .experiment-body, .insight-pane, .insight-scroll) {
+    flex: none;
+    overflow: visible;
+  }
+  .trading-tablet-overlay .strategy-page :is(.strategy-catalog, .insight-table) thead th {
+    position: static;
+  }
+  .trading-tablet-overlay :is(.status-header, .status-nav) { padding-block: 4px; }
+}

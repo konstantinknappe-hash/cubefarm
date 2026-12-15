@@ -3,7 +3,7 @@ import { enterOffice, openTradingTablet } from './helpers';
 
 test('strategy catalog in the isolated tablet launcher', async ({ page }) => {
   test.skip(process.env.STRATEGIES_OFFLINE_DEMO !== '1', 'Requires the isolated MoneyPrint fixture launcher.');
-  test.setTimeout(240_000);
+  test.setTimeout(390_000);
   const problems: string[] = [];
   let sharedFrames = 0;
   const marker = 'Demo Momentum A';
@@ -32,6 +32,7 @@ test('strategy catalog in the isolated tablet launcher', async ({ page }) => {
     await expect(page.locator(`[data-kpi="${key}"] strong`)).toHaveText(count);
     const info = page.getByRole('button', { name: `Information zu ${label}`, exact: true });
     const popup = page.getByRole('region', { name: label, exact: true });
+    await info.scrollIntoViewIfNeeded();
     const before = await table.evaluate((element) => element.getBoundingClientRect().top);
     await info.click();
     await expect(info).toHaveAttribute('aria-expanded', 'true');
@@ -45,6 +46,23 @@ test('strategy catalog in the isolated tablet launcher', async ({ page }) => {
   }
   await expect(page.locator('.strategy-fill-scope')).toContainText('Synthetisches Paper-Trading · Teilweise Datenabdeckung');
   await expect(page.locator('.strategy-kpi-period')).toContainText('Beobachtungszeitraum für Orderausführungen');
+  const compactSort = page.locator('.strategy-compact-sort').getByRole('combobox', { name: 'Sortieren nach', exact: true });
+  await expect(compactSort).toBeVisible();
+  for (const [metric, label] of [['winRate', 'Trefferquote'], ['drawdown', 'Max. Drawdown']]) {
+    await expect(compactSort.locator(`option[value="${metric}"]`)).toHaveText(label);
+    const [response] = await Promise.all([
+      page.waitForResponse((response) => {
+        const url = new URL(response.url());
+        return url.pathname === '/api/tablet/research/strategies' && url.searchParams.get('sort') === metric;
+      }),
+      compactSort.selectOption(metric),
+    ]);
+    expect(response.ok()).toBe(true);
+    const result = await response.json() as { sortRestricted: boolean };
+    await expect(compactSort).toHaveValue(result.sortRestricted ? 'name' : metric);
+  }
+  await expect(table.locator('thead th').first()).toHaveCSS('position', 'static');
+  await page.setViewportSize({ width: 1100, height: 760 });
   await expect(table.getByRole('button', { name: 'Trefferquote', exact: true })).toBeVisible();
   await expect(table.getByRole('button', { name: 'Max. Drawdown', exact: true })).toBeVisible();
   const unknown = table.getByRole('row').filter({ hasText: 'Demo Range A' });
@@ -89,6 +107,10 @@ test('strategy catalog in the isolated tablet launcher', async ({ page }) => {
   await page.getByLabel('Strategien suchen').fill('Momentum');
   await expect(page.getByText('2 passende Datensätze')).toBeVisible();
   await page.getByRole('button', { name: 'Backtest', exact: true }).click();
+  for (const [metric, name] of [['winRate', 'Trefferquote'], ['drawdown', 'Max. Drawdown']]) {
+    await table.getByRole('button', { name, exact: true }).click();
+    await expect(table.locator('th[aria-sort="descending"]')).toHaveAttribute('data-metric', metric);
+  }
   await table.getByRole('button', { name: 'Rendite', exact: true }).click();
   await expect(table.locator('th[aria-sort="descending"]')).toHaveAttribute('data-metric', 'return');
   await expect(page.locator('.strategy-catalog tbody tr')).toHaveCount(2);

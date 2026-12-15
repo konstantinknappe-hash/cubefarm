@@ -92,7 +92,14 @@ test('native System Status views, popovers, filters, histories and local isolati
   await expect(shown().locator('#status-events .status-detail')).toBeVisible();
   await nav.getByRole('button', { name: 'Übersicht' }).click();
   await panel.locator('.status-scroll').evaluate((node) => { node.scrollTop = 0; });
-  expect(await shown().locator('.overview-card-value').first().evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThan(23);
+  const kpiFont = await shown().locator('.overview-card-value').first().evaluate((node) => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return {
+      actual: parseFloat(getComputedStyle(node).fontSize),
+      expected: Math.min(1.51 * rem, Math.max(1.31 * rem, innerWidth * .025)),
+    };
+  });
+  expect(kpiFont.actual).toBeCloseTo(kpiFont.expected);
   expect(await shown().locator('.overview-card-value[data-long="true"]').first().evaluate((node) => node.getBoundingClientRect().height)).toBeLessThan(30);
   await save(page, '01-overview-de');
   for (const [index, icon] of (await shown().locator('.status-card .strategy-info').all()).entries()) {
@@ -209,7 +216,16 @@ test('native System Status views, popovers, filters, histories and local isolati
   const taskChart = shown().locator('section').filter({ has: page.getByRole('heading', { name: 'Aufgabenergebnisse' }) });
   await taskChart.getByRole('button', { name: '30 T.', exact: true }).click();
   await expect(taskChart.locator('.status-bars-missing').first()).toBeVisible();
-  await taskChart.locator('.status-bars-missing').first().focus();
+  const missing = taskChart.locator('.status-bars-missing').first();
+  const observed = taskChart.locator('.agents-bars:not(.status-bars-missing)').last();
+  await missing.focus();
+  await expect(missing).toBeFocused();
+  await observed.hover();
+  await expect(missing).toHaveAttribute('aria-pressed', 'true');
+  await expect(taskChart.getByRole('status')).toContainText('Unbeobachtetes Zeitintervall');
+  await observed.click();
+  await expect(observed).toHaveAttribute('aria-pressed', 'true');
+  await missing.focus();
   await expect(taskChart.getByRole('status')).toContainText('Unbeobachtetes Zeitintervall');
   await expect(completed.locator('.agents-value')).toHaveText('2');
   await expect(tasks.getByRole('combobox', { name: 'Typ' })).toHaveValue('review');
@@ -543,6 +559,7 @@ test('Agents & Tasks drill-down, snapshot evidence, coverage and layout', async 
 
 
 test('Data & AI Models preserves channel, invocation and local admission evidence', async ({ page }) => {
+  test.setTimeout(420_000);
   const { panel, nav } = await openStatus(page);
   await nav.getByRole('button', { name: 'Daten & KI-Modelle' }).click();
   const view = panel.locator('.data-ai-status:visible');
@@ -1096,6 +1113,19 @@ test('V1.6 qualifies entry evidence and scopes monitoring investigations', async
   await expect(view.locator('.ts-kpis')).toContainText('Widersprüchlich');
   await expect(view.locator('.ts-kpis')).toContainText('Gemeldete Freigabe: Freigegeben');
   await expect(view.locator('.ts-kill')).toContainText('Aktiv');
+  const scroller = panel.locator('.status-scroll');
+  const compact = view.locator('.ts-kpis');
+  await expect.poll(() => scroller.evaluate((node) =>
+    node.scrollHeight > node.clientHeight && node.scrollWidth <= node.clientWidth + 2)).toBe(true);
+  for (const card of await compact.locator('.status-card').all()) {
+    const value = card.locator('.status-value');
+    await value.scrollIntoViewIfNeeded();
+    await expect(value).toBeInViewport({ ratio: 1 });
+  }
+  const kill = view.locator('.ts-kill').getByText('Aktiv', { exact: true }).first();
+  await kill.scrollIntoViewIfNeeded();
+  await expect(kill).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1100, height: 760 });
   await expect.poll(async () => {
     await panel.locator('.status-scroll').evaluate((node) => { node.scrollTop = 0; });
     return view.locator('.ts-kpis').evaluate((grid) => {

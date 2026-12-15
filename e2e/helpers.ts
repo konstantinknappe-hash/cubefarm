@@ -52,7 +52,7 @@ export async function enterOffice(page: Page, { loaded = false } = {}) {
   await expect(enter.or(skipSetup)).toBeVisible();
   if (await skipSetup.isVisible()) await skipSetup.click();
   else {
-    await expect(page.getByText(/DEMO MODE/)).toBeVisible();
+    await expect(page.getByText(/DEMO MODE|DEMOMODUS/)).toBeVisible();
     await expect(enter).toBeEnabled(); // it reads "Loading…" until the first snapshot arrives
     await enter.click();
   }

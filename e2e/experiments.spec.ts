@@ -48,8 +48,9 @@ test('fixture experiments in the isolated in-world tablet', async ({ page }) => 
   await assertIcons();
   await expect(panel.locator('time[datetime="2026-12-01T12:00:00Z"]')).toHaveText(/13:00\s+MEZ/);
   await expect(panel.locator('time[datetime="2026-10-10T09:00:00Z"]')).toHaveText(/11:00\s+MESZ/);
-  const before = await panel.locator('.experiment-table').evaluate((node) => node.getBoundingClientRect().top);
   for (const info of await panel.locator('.experiment-info').all()) {
+    await info.scrollIntoViewIfNeeded();
+    const before = await panel.locator('.experiment-table').evaluate((node) => node.getBoundingClientRect().top);
     await info.click();
     await expect(panel.locator(':popover-open')).toHaveCount(1);
     const popup = await panel.locator(':popover-open').boundingBox();
@@ -160,6 +161,7 @@ test('fixture experiments in the isolated in-world tablet', async ({ page }) => 
     const { top, width } = node.getBoundingClientRect();
     return { top, width, overflow: node.scrollWidth - node.clientWidth };
   }));
+  await page.setViewportSize({ width: 1100, height: 760 });
   const [stability, phases, instruments, dsr, pbo] = await cardGeometry();
   expect(stability.top).toBeCloseTo(phases.top);
   expect(dsr.top).toBeCloseTo(pbo.top);
